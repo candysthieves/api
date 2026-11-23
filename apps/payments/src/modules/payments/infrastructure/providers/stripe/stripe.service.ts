@@ -43,7 +43,7 @@ export class StripeService implements IPaymentProvider {
 
                 recurring: {
                   interval: 'day',
-                  interval_count: Number(params.durationDays),
+                  interval_count: Math.max(1, Math.round(Number(params.durationDays))),
                 },
               },
 
