@@ -29,10 +29,12 @@ export class UsersResolver {
 
   @Query(() => [UserModel], { name: 'users' })
   async getUsers(
-    @Args('take', { type: () => Int, nullable: true, defaultValue: 50 })
-    take?: number,
+    @Args('page', { type: () => Int, nullable: true, defaultValue: 1 })
+    page?: number,
+    @Args('pageSize', { type: () => Int, nullable: true, defaultValue: 8 })
+    pageSize?: number,
   ): Promise<UserModel[]> {
-    return this.queryBus.execute(new GetUsersForGraphQLQuery(take));
+    return this.queryBus.execute(new GetUsersForGraphQLQuery(page, pageSize));
   }
 
   @ResolveField(() => [PostModel])

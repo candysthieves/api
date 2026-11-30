@@ -34,7 +34,7 @@ type PostFile {
 
 type Query {
   user(id: Int!): User
-  users(take: Int = 50): [User!]!
+  users(page: Int = 1, pageSize: Int = 8): [User!]!
 }
 
 type User {
