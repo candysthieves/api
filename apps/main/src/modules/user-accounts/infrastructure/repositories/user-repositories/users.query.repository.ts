@@ -40,4 +40,15 @@ export class UsersQueryRepository {
   async getUsersCount(): Promise<number> {
     return this.prismaUser.count();
   }
+
+  async findById(userId: number) {
+    return this.prismaUser.findUnique({ where: { id: userId } });
+  }
+
+  async findMany(take: number = 50) {
+    return this.prismaUser.findMany({
+      orderBy: { createdAt: 'desc' },
+      take,
+    });
+  }
 }

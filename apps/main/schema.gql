@@ -1,0 +1,71 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""Payment transaction status"""
+enum PaymentHistoryStatus {
+  CANCELED
+  FAILED
+  PENDING
+  SUCCEEDED
+}
+
+type Post {
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  images: [PostFile]
+  preview: PostFile
+  updatedAt: DateTime!
+  userId: Int!
+}
+
+type PostFile {
+  fileId: String!
+  height: Int!
+  url: String!
+  width: Int!
+}
+
+type Query {
+  user(id: Int!): User
+  users(take: Int = 50): [User!]!
+}
+
+type User {
+  createdAt: DateTime!
+  email: String!
+  firstName: String
+  id: ID!
+  isBanned: Boolean!
+  lastName: String
+  payments: [UserPayment]
+  posts: [Post]
+  username: String!
+}
+
+type UserPayment {
+  currency: String!
+
+  """Payment attempt creation date"""
+  date: String!
+  id: ID!
+
+  """Payment date, or null if the attempt has not been paid"""
+  paymentDate: String
+  paymentService: String!
+
+  """Payment amount in minor units"""
+  price: Int!
+  status: PaymentHistoryStatus!
+
+  """Subscription end date; null without a payment date"""
+  subscriptionEndDate: String
+  subscriptionName: String!
+  subscriptionType: String!
+}

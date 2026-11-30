@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { UserPaymentStatusController } from './api/controllers/user-payment-status.controller.js';
+import { UsersResolver } from './api/resolvers/users.resolver.js';
+import { UserLoadersService } from './application/loaders/user-loaders.service.js';
 import { SetUserPersonalUseCase } from './application/use-cases/users-use-cases/set-user-personal.usecase.js';
 import { CqrsModule } from '@nestjs/cqrs';
 import { EventsModule } from '../../core/events/events.module.js';
@@ -13,6 +15,8 @@ import { InboxController } from '../../core/events/inbox/inbox.controller.js';
 import { InboxService } from '../../core/events/inbox/inbox.service.js';
 import { FindAllSessionsQueryHandler } from './application/query-handler/sessions/find-sessions-query-handler.js';
 import { GetUsersCountQueryHandler } from './application/query-handler/users/get-users-count-query-handler.js';
+import { GetUserForGraphQLQueryHandler } from './application/query-handler/users/get-user-for-graphql.query-handler.js';
+import { GetUsersForGraphQLQueryHandler } from './application/query-handler/users/get-users-for-graphql.query-handler.js';
 import { ConfirmEmailUseCase } from './application/use-cases/auth-use-cases/confirm-email.usecase.js';
 import { GithubOAuthLoginUseCase } from './application/use-cases/auth-use-cases/github-oauth-login.usecase.js';
 import { GoogleOAuthLoginUseCase } from './application/use-cases/auth-use-cases/google-oauth-login.usecase.js';
@@ -108,6 +112,8 @@ import { ProfileQueryHandler } from './application/query-handler/auth/profile.qu
     GetAvatarQueryHandler,
     ProfileQueryHandler,
     GetUsersCountQueryHandler,
+    GetUserForGraphQLQueryHandler,
+    GetUsersForGraphQLQueryHandler,
     GetUserProfileQueryHandler,
     FindPostsByUserIdAndCursorQueryHandler,
     GetPostByIdQueryHandler,
@@ -140,6 +146,8 @@ import { ProfileQueryHandler } from './application/query-handler/auth/profile.qu
     PostsService,
     UsersService,
     InboxService,
+    UserLoadersService,
+    UsersResolver,
   ],
 })
 export class UserAccountsModule {}
