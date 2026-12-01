@@ -98,6 +98,10 @@ export class UsersRepository {
     return user;
   }
 
+  async findById(id: number): Promise<User | null> {
+    return this.prismaUser.findUnique({ where: { id } });
+  }
+
   async findForDeletion(id: number) {
     return this.prismaUser.findUnique({
       where: { id },
@@ -123,6 +127,14 @@ export class UsersRepository {
 
   async deleteById(id: number): Promise<void> {
     await this.prismaUser.delete({ where: { id } });
+  }
+
+  async softDeleteById(id: number): Promise<boolean> {
+    const { count } = await this.prismaUser.updateMany({
+      where: { id, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
+    return count > 0;
   }
 
   async findByIdWithLocationsOrNotFound(
