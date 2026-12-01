@@ -7,6 +7,8 @@ import {
   Int,
 } from '@nestjs/graphql';
 import { QueryBus } from '@nestjs/cqrs';
+import { UserPaymentModel } from '../models/user-payment.model.js';
+import { GetUserPaymentsForGraphQLQuery } from '../../application/query-handler/users/get-user-payments-for-graphql.query-handler.js';
 import { UserModel } from '../models/user.model.js';
 import { PostModel } from '../models/post.model.js';
 import { UserLoadersService } from '../../application/loaders/user-loaders.service.js';
@@ -40,5 +42,18 @@ export class UsersResolver {
   @ResolveField(() => [PostModel])
   async posts(@Parent() user: UserModel): Promise<PostModel[]> {
     return this.userLoaders.postsByUserIdLoader.load(user.id);
+  }
+
+  @ResolveField(() => [UserPaymentModel], { nullable: 'itemsAndList' })
+  async payments(
+    @Parent() user: UserModel,
+    @Args('page', { type: () => Int, nullable: true, defaultValue: 1 })
+    page?: number,
+    @Args('pageSize', { type: () => Int, nullable: true, defaultValue: 6 })
+    pageSize?: number,
+  ): Promise<UserPaymentModel[]> {
+    return this.queryBus.execute(
+      new GetUserPaymentsForGraphQLQuery(user.id, page, pageSize),
+    );
   }
 }

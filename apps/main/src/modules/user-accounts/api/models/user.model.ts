@@ -1,4 +1,4 @@
-import { ObjectType, Field, ID, Int } from '@nestjs/graphql';
+import { ObjectType, Field, ID } from '@nestjs/graphql';
 import { PostModel } from './post.model.js';
 import { UserPaymentModel } from './user-payment.model.js';
 
