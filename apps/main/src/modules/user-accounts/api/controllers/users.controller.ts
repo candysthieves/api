@@ -38,6 +38,9 @@ import { ApiDeleteMyAvatar } from '../../../../core/swagger/user-dto/delete-my-a
 import { AdminGuard } from '../guards/admin.guard.js';
 import { PositiveIntPipe } from '../pipes/positive-int.pipe.js';
 import { DeleteUserCommand } from '../../application/use-cases/users-use-cases/delete-user.usecase.js';
+import { UpdateUserBanCommand } from '../../application/use-cases/users-use-cases/update-user-ban.usecase.js';
+import { UpdateUserBanDto } from '../dto/users/update-user-ban.dto.js';
+import { ApiUpdateUserBan } from '../../../../core/swagger/user-dto/update-user-ban.swagger.js';
 import { DeleteAllUsersCommand } from '../../application/use-cases/users-use-cases/delete-all-users.usecase.js';
 import {
   ApiDeleteAllUsers,
@@ -117,6 +120,19 @@ export class UsersController {
   async deleteMyAvatar(@User() user: JwtAccessPayload): Promise<void> {
     await this.commandBus.execute<DeleteMyAvatarCommand, void>(
       new DeleteMyAvatarCommand(user.userId),
+    );
+  }
+
+  @Patch(':userId/ban')
+  @UseGuards(AdminGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiUpdateUserBan()
+  async updateUserBan(
+    @Param('userId', PositiveIntPipe) userId: number,
+    @Body() dto: UpdateUserBanDto,
+  ): Promise<void> {
+    await this.commandBus.execute<UpdateUserBanCommand, void>(
+      new UpdateUserBanCommand(userId, dto.isBanned),
     );
   }
 

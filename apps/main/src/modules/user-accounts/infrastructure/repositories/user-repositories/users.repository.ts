@@ -47,6 +47,14 @@ export class UsersRepository {
     });
   }
 
+  async updateBanStatus(userId: number, isBanned: boolean): Promise<boolean> {
+    const { count } = await this.prismaUser.updateMany({
+      where: { id: userId },
+      data: { isBanned },
+    });
+    return count > 0;
+  }
+
   async setPersonal(userId: number): Promise<void> {
     // Already Personal or deleted users require no further action.
     await this.prismaUser.updateMany({
