@@ -17,6 +17,7 @@ import { FindAllSessionsQueryHandler } from './application/query-handler/session
 import { GetUsersCountQueryHandler } from './application/query-handler/users/get-users-count-query-handler.js';
 import { GetUserForGraphQLQueryHandler } from './application/query-handler/users/get-user-for-graphql.query-handler.js';
 import { GetUsersForGraphQLQueryHandler } from './application/query-handler/users/get-users-for-graphql.query-handler.js';
+import { GetUserPaymentsForGraphQLQueryHandler } from './application/query-handler/users/get-user-payments-for-graphql.query-handler.js';
 import { ConfirmEmailUseCase } from './application/use-cases/auth-use-cases/confirm-email.usecase.js';
 import { GithubOAuthLoginUseCase } from './application/use-cases/auth-use-cases/github-oauth-login.usecase.js';
 import { GoogleOAuthLoginUseCase } from './application/use-cases/auth-use-cases/google-oauth-login.usecase.js';
@@ -114,6 +115,7 @@ import { ProfileQueryHandler } from './application/query-handler/auth/profile.qu
     GetUsersCountQueryHandler,
     GetUserForGraphQLQueryHandler,
     GetUsersForGraphQLQueryHandler,
+    GetUserPaymentsForGraphQLQueryHandler,
     GetUserProfileQueryHandler,
     FindPostsByUserIdAndCursorQueryHandler,
     GetPostByIdQueryHandler,

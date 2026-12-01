@@ -44,7 +44,7 @@ type User {
   id: ID!
   isBanned: Boolean!
   lastName: String
-  payments: [UserPayment]
+  payments(page: Int = 1, pageSize: Int = 6): [UserPayment]
   posts: [Post]
   username: String!
 }
