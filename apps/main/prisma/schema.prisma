@@ -79,6 +79,7 @@ model User {
   aboutMe                   String?   @map("about_me")
   dateOfBirth               DateTime? @map("date_of_birth")
   paymentStatus             PaymentStatus @default(Personal) @map("payment_status")
+  isBanned                  Boolean   @default(false) @map("is_banned")
   termsAcceptedAt           DateTime  @default(now()) @map("terms_accepted_at")
   createdAt                 DateTime  @default(now()) @map("created_at")
   updatedAt                 DateTime  @updatedAt @map("updated_at")

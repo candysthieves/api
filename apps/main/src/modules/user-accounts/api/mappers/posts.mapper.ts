@@ -3,13 +3,14 @@ import {
   PostAuthor,
   PostWithAuthor,
 } from '../../../../core/types/post-with-author.type.js';
-import { UsersMapper } from './users.mapper.js';
 import { PostViewType } from '../view-types/posts/post-view.type.js';
 import { PostByIdViewType } from '../view-types/posts/post-by-id-view.type.js';
 import { PostWithAuthorViewType } from '../view-types/posts/post-with-author-view.type.js';
 import { GetAllPostsViewType } from '../view-types/posts/get-posts-view.type.js';
 import { GetUserPostsViewType } from '../view-types/posts/get-user-posts-view.type.js';
 import { UserViewerStatus } from '../../../../core/enums/user-viewer-status.enum.js';
+import { Post } from '../../../../generated/prisma/client.js';
+import { PostModel } from '../models/post.model.js';
 
 export class PostsMapper {
   static toAuthorView(author: PostAuthor): PostAuthorViewType {
@@ -68,6 +69,40 @@ export class PostsMapper {
       nextCursor,
       hasNextPage,
       viewerStatus,
+    };
+  }
+
+  static toGraphQLPostModel(post: Post): PostModel {
+    const images = Array.isArray(post.images)
+      ? (post.images as Array<any>).map((img) =>
+          img
+            ? {
+                fileId: img.fileId,
+                url: img.url,
+                width: img.width,
+                height: img.height,
+              }
+            : null,
+        )
+      : [];
+
+    const preview = post.preview
+      ? {
+          fileId: (post.preview as any).fileId,
+          url: (post.preview as any).url,
+          width: (post.preview as any).width,
+          height: (post.preview as any).height,
+        }
+      : null;
+
+    return {
+      id: post.id,
+      description: post.description,
+      images,
+      preview,
+      userId: post.userId,
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
     };
   }
 }

@@ -40,4 +40,19 @@ export class UsersQueryRepository {
   async getUsersCount(): Promise<number> {
     return this.prismaUser.count();
   }
+
+  async findById(userId: number) {
+    return this.prismaUser.findUnique({ where: { id: userId } });
+  }
+
+  async findMany(page: number = 1, pageSize: number = 8) {
+    const safePage = Math.max(1, page);
+    const safePageSize = Math.max(1, pageSize);
+
+    return this.prismaUser.findMany({
+      skip: (safePage - 1) * safePageSize,
+      take: safePageSize,
+      orderBy: { createdAt: 'desc' },
+    });
+  }
 }

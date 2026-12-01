@@ -10,6 +10,7 @@ import {
 } from '../../../../core/types/prisma/json-types.js';
 import { GetMyAvatarType } from '../view-types/users/get-my-avatar.type.js';
 import { LocationsMapper } from './locations.mapper.js';
+import { UserModel } from '../models/user.model.js';
 
 export class UsersMapper {
   static getDefaultAvatar(): AvatarImage {
@@ -84,6 +85,18 @@ export class UsersMapper {
     return {
       avatarUrl: user.avatar ?? null,
       avatarPreviewUrl: user.avatarPreview ?? null,
+    };
+  }
+
+  static toGraphQLUserModel(user: User): UserModel {
+    return {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      isBanned: user.isBanned,
+      createdAt: user.createdAt,
     };
   }
 }

@@ -1,4 +1,7 @@
+import { join } from 'node:path';
 import { CqrsModule } from '@nestjs/cqrs';
+import { GraphQLModule } from '@nestjs/graphql';
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 // импорт configModule должен быть в самом верху
 import { configModule } from './setup/config.js';
 import { Module } from '@nestjs/common';
@@ -16,6 +19,14 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     configModule,
     ScheduleModule.forRoot(),
     PrismaModule,
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      autoSchemaFile: join(process.cwd(), 'apps/main/schema.gql'),
+      sortSchema: true,
+      playground: true,
+      path: '/graphql',
+      context: ({ req, res }: { req: any; res: any }) => ({ req, res }),
+    }),
     CoreModule,
     CqrsModule.forRoot(),
     UserAccountsModule,

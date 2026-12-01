@@ -177,4 +177,16 @@ export class PostsQueryRepository {
       },
     });
   }
+
+  async findPostsByUserIds(userIds: readonly number[]) {
+    return this.prismaPost.findMany({
+      where: {
+        userId: { in: [...userIds] },
+        willBeDeleted: null,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
 }
