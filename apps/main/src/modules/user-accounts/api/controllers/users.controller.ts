@@ -38,10 +38,12 @@ import { ApiDeleteMyAvatar } from '../../../../core/swagger/user-dto/delete-my-a
 import { AdminGuard } from '../guards/admin.guard.js';
 import { PositiveIntPipe } from '../pipes/positive-int.pipe.js';
 import { DeleteUserCommand } from '../../application/use-cases/users-use-cases/delete-user.usecase.js';
+import { SoftDeleteUserCommand } from '../../application/use-cases/users-use-cases/soft-delete-user.usecase.js';
 import { DeleteAllUsersCommand } from '../../application/use-cases/users-use-cases/delete-all-users.usecase.js';
 import {
   ApiDeleteAllUsers,
   ApiDeleteUser,
+  ApiSoftDeleteUser,
 } from '../../../../core/swagger/user-dto/delete-users.swagger.js';
 
 @Controller('users')
@@ -129,6 +131,18 @@ export class UsersController {
   ): Promise<void> {
     await this.commandBus.execute<DeleteUserCommand, void>(
       new DeleteUserCommand(userId),
+    );
+  }
+
+  @Delete(':userId/soft-delete')
+  @UseGuards(AdminGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiSoftDeleteUser()
+  async softDeleteUser(
+    @Param('userId', PositiveIntPipe) userId: number,
+  ): Promise<void> {
+    await this.commandBus.execute<SoftDeleteUserCommand, void>(
+      new SoftDeleteUserCommand(userId),
     );
   }
 
