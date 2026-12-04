@@ -5,6 +5,7 @@ jest.mock('../../../../../generated/prisma/client.js', () => ({}));
 
 import { jest } from '@jest/globals';
 import { ExecutionContext } from '@nestjs/common';
+import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { JwtAdapter } from '../../../../../core/adapters/jwt.adapter.js';
 import { MeAccessTokenGuard } from '../../../api/guards/me-access-token.guard.js';
 import { UsersQueryRepository } from '../../../infrastructure/repositories/user-repositories/users.query.repository.js';
@@ -140,6 +141,8 @@ describe('Unified GET /auth/me (user & super-admin)', () => {
           exp: 2,
         }),
       ),
-    ).rejects.toThrow();
+    ).rejects.toMatchObject({
+      errorCode: ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+    });
   });
 });

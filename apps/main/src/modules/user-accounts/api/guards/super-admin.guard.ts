@@ -35,7 +35,7 @@ export class SuperAdminGuard implements CanActivate {
     );
     if (!superAdmin) {
       DomainExceptions.unauthorized(
-        ErrorStatus.INVALID_CREDENTIALS,
+        ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
         'superAdmin',
         'Super admin not found',
       );

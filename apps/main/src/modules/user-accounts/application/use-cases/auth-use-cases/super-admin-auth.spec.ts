@@ -5,6 +5,7 @@ jest.mock('../../../../../generated/prisma/client.js', () => ({}));
 
 import { jest } from '@jest/globals';
 import { ExecutionContext } from '@nestjs/common';
+import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { SuperAdminLoginDto } from '../../../api/dto/auth/super-admin-login.dto.js';
@@ -72,7 +73,9 @@ describe('SuperAdmin authentication flow', () => {
           'jest',
         ),
       ),
-    ).rejects.toThrow();
+    ).rejects.toMatchObject({
+      errorCode: ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+    });
 
     await expect(
       useCase.execute(
@@ -82,7 +85,9 @@ describe('SuperAdmin authentication flow', () => {
           'jest',
         ),
       ),
-    ).rejects.toThrow();
+    ).rejects.toMatchObject({
+      errorCode: ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+    });
     expect(createSessionAndTokens).not.toHaveBeenCalled();
   });
 
@@ -236,7 +241,9 @@ describe('SuperAdmin authentication flow', () => {
 
     await expect(
       accessGuard.canActivate(createHttpContext(accessReq)),
-    ).rejects.toThrow();
+    ).rejects.toMatchObject({
+      errorCode: ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+    });
     await expect(
       accessGuard.canActivate(createHttpContext(accessReq)),
     ).resolves.toBe(true);

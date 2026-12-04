@@ -70,4 +70,7 @@ export enum ErrorStatus {
 
   // Notifications
   NOTIFICATIONS_SERVICE_UNAVAILABLE = 97,
+
+  // Super Admin
+  SUPER_ADMIN_INVALID_CREDENTIALS = 98,
 }

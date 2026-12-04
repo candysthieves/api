@@ -27,7 +27,7 @@ export class ProfileQueryHandler implements IQueryHandler<
       const superAdmin = await this.superAdminsRepository.findById(auth.userId);
       if (!superAdmin) {
         DomainExceptions.unauthorized(
-          ErrorStatus.INVALID_CREDENTIALS,
+          ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
           'superAdmin',
           'Super admin not found',
         );

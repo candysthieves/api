@@ -35,7 +35,7 @@ export class SuperAdminLoginUseCase implements ICommandHandler<
 
     if (!superAdmin) {
       DomainExceptions.unauthorized(
-        ErrorStatus.INVALID_CREDENTIALS,
+        ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
         'credentials',
         'Invalid email or password',
       );
@@ -48,7 +48,7 @@ export class SuperAdminLoginUseCase implements ICommandHandler<
 
     if (!isPasswordCorrect) {
       DomainExceptions.unauthorized(
-        ErrorStatus.INVALID_CREDENTIALS,
+        ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
         'credentials',
         'Invalid email or password',
       );
