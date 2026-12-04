@@ -3,7 +3,7 @@ import { JwtAdapter } from '../../../../core/adapters/jwt.adapter.js';
 import { DomainExceptions } from '../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../core/exceptions/domain-exception-code.js';
 import { RequestWithSuperAdmin } from '../../../../core/types/request-with-user.type.js';
-import { SuperAdminJwtAccessPayload } from '../../../../core/types/jwt-payload.type.js';
+import { JwtAccessPayload } from '../../../../core/types/jwt-payload.type.js';
 import { SuperAdminsRepository } from '../../infrastructure/repositories/super-admin-repositories/super-admins.repository.js';
 
 @Injectable()
@@ -27,11 +27,11 @@ export class SuperAdminGuard implements CanActivate {
     }
 
     const [, accessToken] = match;
-    const payload: SuperAdminJwtAccessPayload =
+    const payload: JwtAccessPayload =
       await this.jwtAdapter.verifySuperAdminAccessToken(accessToken);
 
     const superAdmin = await this.superAdminsRepository.findById(
-      payload.superAdminId,
+      payload.userId,
     );
     if (!superAdmin) {
       DomainExceptions.unauthorized(

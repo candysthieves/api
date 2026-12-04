@@ -32,8 +32,7 @@ export class SuperAdminAuthSessionService {
       superAdminId,
       session.id,
     );
-    const refreshPayload =
-      this.jwtAdapter.decodeSuperAdminRefreshToken(refreshToken);
+    const refreshPayload = this.jwtAdapter.decodeRefreshToken(refreshToken);
 
     await this.sessionsRepository.updateTokenDates(
       session.id,

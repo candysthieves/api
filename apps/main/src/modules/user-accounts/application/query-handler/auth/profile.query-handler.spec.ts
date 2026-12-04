@@ -18,7 +18,7 @@ describe('Unified GET /auth/me (user & super-admin)', () => {
       .mockResolvedValueOnce({ role: 'user', userId: 10, iat: 1, exp: 2 })
       .mockResolvedValueOnce({
         role: 'super-admin',
-        superAdminId: 3,
+        userId: 3,
         iat: 1,
         exp: 2,
       });
@@ -53,7 +53,7 @@ describe('Unified GET /auth/me (user & super-admin)', () => {
     await expect(guard.canActivate(makeContext(adminReq))).resolves.toBe(true);
     expect(adminReq.meAuth).toEqual({
       role: 'super-admin',
-      superAdminId: 3,
+      userId: 3,
       iat: 1,
       exp: 2,
     });
@@ -116,7 +116,7 @@ describe('Unified GET /auth/me (user & super-admin)', () => {
     const result = await handler.execute(
       new ProfileQuery({
         role: 'super-admin',
-        superAdminId: 3,
+        userId: 3,
         iat: 1,
         exp: 2,
       }),
@@ -135,7 +135,7 @@ describe('Unified GET /auth/me (user & super-admin)', () => {
       handler.execute(
         new ProfileQuery({
           role: 'super-admin',
-          superAdminId: 999,
+          userId: 999,
           iat: 1,
           exp: 2,
         }),

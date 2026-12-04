@@ -4,16 +4,12 @@ import { ConfigService } from '@nestjs/config';
 import {
   JwtAccessPayload,
   JwtRefreshPayload,
-  MeJwtPayload,
-  SuperAdminJwtAccessPayload,
-  SuperAdminJwtRefreshPayload,
 } from '../types/jwt-payload.type.js';
 import { DomainExceptions } from '../exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../exceptions/domain-exception-code.js';
 
 type RawJwtPayload = {
   userId?: unknown;
-  superAdminId?: unknown;
   sessionId?: unknown;
   role?: unknown;
   iat: number;
@@ -65,7 +61,7 @@ export class JwtAdapter {
 
   async createSuperAdminAccessToken(superAdminId: number) {
     return this.jwtService.signAsync(
-      { superAdminId: String(superAdminId), role: 'super-admin' as const },
+      { userId: String(superAdminId), role: 'super-admin' as const },
       {
         secret: this.jwt_secret_key,
         expiresIn: this.jwt_expires_in,
@@ -76,7 +72,7 @@ export class JwtAdapter {
   async createSuperAdminRefreshToken(superAdminId: number, sessionId: string) {
     return this.jwtService.signAsync(
       {
-        superAdminId: String(superAdminId),
+        userId: String(superAdminId),
         sessionId,
         role: 'super-admin' as const,
       },
@@ -93,49 +89,34 @@ export class JwtAdapter {
       this.jwt_secret_key,
       'access',
     );
-    return this.extractUserAccessPayload(payload);
+    return this.extractAccessPayload(payload, 'user');
   }
 
   async verifySuperAdminAccessToken(
     accessToken: string,
-  ): Promise<SuperAdminJwtAccessPayload> {
+  ): Promise<JwtAccessPayload> {
     const payload = await this.verifyRawToken(
       accessToken,
       this.jwt_secret_key,
       'access',
     );
-    return this.extractSuperAdminAccessPayload(payload);
+    return this.extractAccessPayload(payload, 'super-admin');
   }
 
-  async verifyMeAccessToken(accessToken: string): Promise<MeJwtPayload> {
+  async verifyMeAccessToken(accessToken: string): Promise<JwtAccessPayload> {
     const payload = await this.verifyRawToken(
       accessToken,
       this.jwt_secret_key,
       'access',
     );
-    if (payload.role === 'super-admin') {
-      return this.extractSuperAdminAccessPayload(payload);
-    }
-    const userPayload = this.extractUserAccessPayload(payload);
-    return {
-      role: 'user',
-      userId: userPayload.userId,
-      iat: userPayload.iat,
-      exp: userPayload.exp,
-    };
+    const expectedRole =
+      payload.role === 'super-admin' ? 'super-admin' : 'user';
+    return this.extractAccessPayload(payload, expectedRole);
   }
 
   decodeRefreshToken(refreshToken: string): JwtRefreshPayload {
     const payload = this.jwtService.decode<JwtRefreshPayload>(refreshToken);
     return { ...payload, userId: Number(payload.userId) };
-  }
-
-  decodeSuperAdminRefreshToken(
-    refreshToken: string,
-  ): SuperAdminJwtRefreshPayload {
-    const payload =
-      this.jwtService.decode<SuperAdminJwtRefreshPayload>(refreshToken);
-    return { ...payload, superAdminId: Number(payload.superAdminId) };
   }
 
   async verifyRefreshToken(refreshToken: string): Promise<JwtRefreshPayload> {
@@ -144,10 +125,46 @@ export class JwtAdapter {
       this.jwt_secret_refresh_key,
       'refresh',
     );
+    return this.extractRefreshPayload(payload, 'user');
+  }
+
+  async verifySuperAdminRefreshToken(
+    refreshToken: string,
+  ): Promise<JwtRefreshPayload> {
+    const payload = await this.verifyRawToken(
+      refreshToken,
+      this.jwt_secret_refresh_key,
+      'refresh',
+    );
+    return this.extractRefreshPayload(payload, 'super-admin');
+  }
+
+  private extractAccessPayload(
+    payload: RawJwtPayload,
+    expectedRole: JwtAccessPayload['role'],
+  ): JwtAccessPayload {
     const userId = Number(payload.userId);
-    const isUserRole = payload.role === undefined || payload.role === 'user';
     if (
-      !isUserRole ||
+      !this.matchesRole(payload.role, expectedRole) ||
+      !Number.isInteger(userId) ||
+      userId <= 0
+    ) {
+      DomainExceptions.invalidToken(
+        ErrorStatus.ACCESS_TOKEN_INVALID,
+        'token',
+        'Invalid access token',
+      );
+    }
+    return { userId, role: expectedRole, iat: payload.iat, exp: payload.exp };
+  }
+
+  private extractRefreshPayload(
+    payload: RawJwtPayload,
+    expectedRole: JwtRefreshPayload['role'],
+  ): JwtRefreshPayload {
+    const userId = Number(payload.userId);
+    if (
+      !this.matchesRole(payload.role, expectedRole) ||
       !Number.isInteger(userId) ||
       userId <= 0 ||
       typeof payload.sessionId !== 'string' ||
@@ -162,77 +179,20 @@ export class JwtAdapter {
     return {
       userId,
       sessionId: payload.sessionId,
-      role: 'user',
+      role: expectedRole,
       iat: payload.iat,
       exp: payload.exp,
     };
   }
 
-  async verifySuperAdminRefreshToken(
-    refreshToken: string,
-  ): Promise<SuperAdminJwtRefreshPayload> {
-    const payload = await this.verifyRawToken(
-      refreshToken,
-      this.jwt_secret_refresh_key,
-      'refresh',
-    );
-    const superAdminId = Number(payload.superAdminId);
-    if (
-      payload.role !== 'super-admin' ||
-      !Number.isInteger(superAdminId) ||
-      superAdminId <= 0 ||
-      typeof payload.sessionId !== 'string' ||
-      !payload.sessionId
-    ) {
-      DomainExceptions.invalidToken(
-        ErrorStatus.REFRESH_TOKEN_INVALID,
-        'token',
-        'Invalid refresh token',
-      );
+  private matchesRole(
+    actualRole: unknown,
+    expectedRole: JwtAccessPayload['role'],
+  ): boolean {
+    if (expectedRole === 'user') {
+      return actualRole === undefined || actualRole === 'user';
     }
-    return {
-      superAdminId,
-      sessionId: payload.sessionId,
-      role: 'super-admin',
-      iat: payload.iat,
-      exp: payload.exp,
-    };
-  }
-
-  private extractUserAccessPayload(payload: RawJwtPayload): JwtAccessPayload {
-    const userId = Number(payload.userId);
-    const isUserRole = payload.role === undefined || payload.role === 'user';
-    if (!isUserRole || !Number.isInteger(userId) || userId <= 0) {
-      DomainExceptions.invalidToken(
-        ErrorStatus.ACCESS_TOKEN_INVALID,
-        'token',
-        'Invalid access token',
-      );
-    }
-    return { userId, role: 'user', iat: payload.iat, exp: payload.exp };
-  }
-
-  private extractSuperAdminAccessPayload(
-    payload: RawJwtPayload,
-  ): SuperAdminJwtAccessPayload {
-    const superAdminId = Number(payload.superAdminId);
-    if (
-      payload.role !== 'super-admin' ||
-      !Number.isInteger(superAdminId) ||
-      superAdminId <= 0
-    ) {
-      DomainExceptions.invalidToken(
-        ErrorStatus.ACCESS_TOKEN_INVALID,
-        'token',
-        'Invalid access token',
-      );
-    }
-    return {
-      superAdminId,
-      role: 'super-admin',
-      iat: payload.iat,
-      exp: payload.exp,
-    };
+    return actualRole === 'super-admin';
   }
 
   private async verifyRawToken(

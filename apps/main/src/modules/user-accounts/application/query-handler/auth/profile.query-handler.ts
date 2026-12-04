@@ -4,12 +4,12 @@ import { SuperAdminsRepository } from '../../../infrastructure/repositories/supe
 import { AuthMapper } from '../../../api/mappers/auth.mapper.js';
 import { ProfileViewType } from '../../../api/view-types/auth/profile-view.type.js';
 import { User } from '../../../../../generated/prisma/client.js';
-import { type MeJwtPayload } from '../../../../../core/types/jwt-payload.type.js';
+import { type JwtAccessPayload } from '../../../../../core/types/jwt-payload.type.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 
 export class ProfileQuery {
-  constructor(public readonly auth: MeJwtPayload) {}
+  constructor(public readonly auth: JwtAccessPayload) {}
 }
 
 @QueryHandler(ProfileQuery)
@@ -24,9 +24,7 @@ export class ProfileQueryHandler implements IQueryHandler<
 
   async execute({ auth }: ProfileQuery): Promise<ProfileViewType> {
     if (auth.role === 'super-admin') {
-      const superAdmin = await this.superAdminsRepository.findById(
-        auth.superAdminId,
-      );
+      const superAdmin = await this.superAdminsRepository.findById(auth.userId);
       if (!superAdmin) {
         DomainExceptions.unauthorized(
           ErrorStatus.INVALID_CREDENTIALS,

@@ -14,7 +14,7 @@ import { type Request, type Response } from 'express';
 import { CookieAdapter } from '../../../../core/adapters/cookie.adapter.js';
 import { AccessTokenType } from '../../../../core/types/access-token.type.js';
 import { AccessAndRefreshTokensType } from '../../../../core/types/access-and-refresh-tokens.type.js';
-import { type SuperAdminJwtRefreshPayload } from '../../../../core/types/jwt-payload.type.js';
+import { type JwtRefreshPayload } from '../../../../core/types/jwt-payload.type.js';
 import {
   ApiSuperAdminLogin,
   ApiSuperAdminLogout,
@@ -66,7 +66,7 @@ export class SuperAdminAuthController {
   @HttpCode(HttpStatus.OK)
   async refreshToken(
     @Res({ passthrough: true }) res: Response,
-    @SuperAdmin() superAdmin: SuperAdminJwtRefreshPayload,
+    @SuperAdmin() superAdmin: JwtRefreshPayload,
   ): Promise<AccessTokenType> {
     const { accessToken, refreshToken } = await this.commandBus.execute<
       SuperAdminRefreshTokenCommand,
@@ -83,7 +83,7 @@ export class SuperAdminAuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
     @Res({ passthrough: true }) res: Response,
-    @SuperAdmin() superAdmin: SuperAdminJwtRefreshPayload,
+    @SuperAdmin() superAdmin: JwtRefreshPayload,
   ): Promise<void> {
     await this.commandBus.execute<SuperAdminLogoutCommand, void>(
       new SuperAdminLogoutCommand(superAdmin),

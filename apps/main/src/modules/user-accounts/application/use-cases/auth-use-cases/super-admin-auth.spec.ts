@@ -136,8 +136,8 @@ describe('SuperAdmin authentication flow', () => {
       createSuperAdminRefreshToken: jest
         .fn<() => Promise<string>>()
         .mockResolvedValue('new-refresh'),
-      decodeSuperAdminRefreshToken: jest.fn().mockReturnValue({
-        superAdminId: 5,
+      decodeRefreshToken: jest.fn().mockReturnValue({
+        userId: 5,
         sessionId: 'sess-1',
         role: 'super-admin',
         iat: 1000,
@@ -161,7 +161,7 @@ describe('SuperAdmin authentication flow', () => {
       sessionsRepository,
     );
     const payload = {
-      superAdminId: 5,
+      userId: 5,
       sessionId: 'sess-1',
       role: 'super-admin' as const,
       iat: 500,
@@ -191,14 +191,14 @@ describe('SuperAdmin authentication flow', () => {
       verifySuperAdminAccessToken: jest
         .fn<
           () => Promise<{
-            superAdminId: number;
+            userId: number;
             role: 'super-admin';
             iat: number;
             exp: number;
           }>
         >()
         .mockResolvedValue({
-          superAdminId: 3,
+          userId: 3,
           role: 'super-admin',
           iat: 1,
           exp: 2,
@@ -206,7 +206,7 @@ describe('SuperAdmin authentication flow', () => {
       verifySuperAdminRefreshToken: jest
         .fn<
           () => Promise<{
-            superAdminId: number;
+            userId: number;
             sessionId: string;
             role: 'super-admin';
             iat: number;
@@ -214,7 +214,7 @@ describe('SuperAdmin authentication flow', () => {
           }>
         >()
         .mockResolvedValue({
-          superAdminId: 3,
+          userId: 3,
           sessionId: 'sess-3',
           role: 'super-admin',
           iat: 10,
@@ -241,7 +241,7 @@ describe('SuperAdmin authentication flow', () => {
       accessGuard.canActivate(createHttpContext(accessReq)),
     ).resolves.toBe(true);
     expect(accessReq.superAdmin).toEqual({
-      superAdminId: 3,
+      userId: 3,
       role: 'super-admin',
       iat: 1,
       exp: 2,

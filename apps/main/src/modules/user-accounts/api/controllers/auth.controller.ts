@@ -24,7 +24,7 @@ import { RefreshTokenGuard } from '../guards/refresh-token.guard.js';
 import { LogoutCommand } from '../../application/use-cases/auth-use-cases/logout.usecase.js';
 import { User } from '../decorators/user.decorator.js';
 import {
-  type MeJwtPayload,
+  type JwtAccessPayload,
   type JwtRefreshPayload,
 } from '../../../../core/types/jwt-payload.type.js';
 import { RefreshTokenCommand } from '../../application/use-cases/auth-use-cases/refresh-token,usecase.js';
@@ -253,7 +253,7 @@ export class AuthController {
   @Get('me')
   @ApiGetProfile()
   @UseGuards(MeAccessTokenGuard)
-  async profile(@MeAuth() auth: MeJwtPayload): Promise<ProfileViewType> {
+  async profile(@MeAuth() auth: JwtAccessPayload): Promise<ProfileViewType> {
     return this.queryBus.execute<ProfileQuery, ProfileViewType>(
       new ProfileQuery(auth),
     );

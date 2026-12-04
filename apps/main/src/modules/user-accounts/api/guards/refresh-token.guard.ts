@@ -59,6 +59,7 @@ export class RefreshTokenGuard implements CanActivate {
     req.user = {
       userId: payload.userId,
       sessionId: payload.sessionId,
+      role: payload.role,
       iat: payload.iat,
       exp: payload.exp,
     };

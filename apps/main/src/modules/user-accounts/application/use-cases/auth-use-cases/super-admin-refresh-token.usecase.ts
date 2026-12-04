@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { SuperAdminJwtRefreshPayload } from '../../../../../core/types/jwt-payload.type.js';
+import { JwtRefreshPayload } from '../../../../../core/types/jwt-payload.type.js';
 import { JwtAdapter } from '../../../../../core/adapters/jwt.adapter.js';
 import { AccessAndRefreshTokensType } from '../../../../../core/types/access-and-refresh-tokens.type.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
@@ -7,7 +7,7 @@ import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-cod
 import { SuperAdminSessionsRepository } from '../../../infrastructure/repositories/super-admin-repositories/super-admin-sessions.repository.js';
 
 export class SuperAdminRefreshTokenCommand {
-  constructor(public readonly payload: SuperAdminJwtRefreshPayload) {}
+  constructor(public readonly payload: JwtRefreshPayload) {}
 }
 
 @CommandHandler(SuperAdminRefreshTokenCommand)
@@ -24,14 +24,13 @@ export class SuperAdminRefreshTokenUseCase implements ICommandHandler<
     payload,
   }: SuperAdminRefreshTokenCommand): Promise<AccessAndRefreshTokensType> {
     const accessToken = await this.jwtAdapter.createSuperAdminAccessToken(
-      payload.superAdminId,
+      payload.userId,
     );
     const refreshToken = await this.jwtAdapter.createSuperAdminRefreshToken(
-      payload.superAdminId,
+      payload.userId,
       payload.sessionId,
     );
-    const refreshPayload =
-      this.jwtAdapter.decodeSuperAdminRefreshToken(refreshToken);
+    const refreshPayload = this.jwtAdapter.decodeRefreshToken(refreshToken);
     const wasUpdated = await this.sessionsRepository.updateTokenDates(
       payload.sessionId,
       new Date(refreshPayload.iat * 1000),
