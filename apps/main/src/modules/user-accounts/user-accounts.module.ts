@@ -37,8 +37,12 @@ import { SoftDeletePostUseCase } from './application/use-cases/posts-use-cases/s
 import { DeactivateSessionUseCase } from './application/use-cases/sessions-use-cases/deactivate-session.usecase.js';
 import { DeleteOtherSessionsUsecase } from './application/use-cases/sessions-use-cases/delete-other-sessions-usecase.js';
 import { AuthController } from './api/controllers/auth.controller.js';
+import { SuperAdminAuthController } from './api/controllers/super-admin-auth.controller.js';
 import { AccessTokenGuard } from './api/guards/access-token.guard.js';
+import { MeAccessTokenGuard } from './api/guards/me-access-token.guard.js';
 import { AdminGuard } from './api/guards/admin.guard.js';
+import { SuperAdminGuard } from './api/guards/super-admin.guard.js';
+import { SuperAdminRefreshTokenGuard } from './api/guards/super-admin-refresh-token.guard.js';
 import { OptionalAccessTokenGuard } from './api/guards/optional-access-token.guard.js';
 import { PostController } from './api/controllers/post.controller.js';
 import { SessionsController } from './api/controllers/sessions.controller.js';
@@ -71,6 +75,12 @@ import { GetCitiesQueryHandler } from './application/query-handler/locations/get
 import { GetCountriesQueryHandler } from './application/query-handler/locations/get-countries.query-handler.js';
 import { LocationsRepository } from './infrastructure/repositories/locations-repositories/locations.repository.js';
 import { ProfileQueryHandler } from './application/query-handler/auth/profile.query-handler.js';
+import { SuperAdminAuthSessionService } from './application/services/super-admin-auth-session.service.js';
+import { SuperAdminLoginUseCase } from './application/use-cases/auth-use-cases/super-admin-login.usecase.js';
+import { SuperAdminLogoutUseCase } from './application/use-cases/auth-use-cases/super-admin-logout.usecase.js';
+import { SuperAdminRefreshTokenUseCase } from './application/use-cases/auth-use-cases/super-admin-refresh-token.usecase.js';
+import { SuperAdminsRepository } from './infrastructure/repositories/super-admin-repositories/super-admins.repository.js';
+import { SuperAdminSessionsRepository } from './infrastructure/repositories/super-admin-repositories/super-admin-sessions.repository.js';
 
 @Module({
   imports: [CqrsModule, EventsModule],
@@ -78,6 +88,7 @@ import { ProfileQueryHandler } from './application/query-handler/auth/profile.qu
     UserPaymentStatusController,
     UsersController,
     AuthController,
+    SuperAdminAuthController,
     SessionsController,
     PostController,
     LocationsController,
@@ -111,6 +122,14 @@ import { ProfileQueryHandler } from './application/query-handler/auth/profile.qu
     FindAllSessionsQueryHandler,
     GetAvatarQueryHandler,
     ProfileQueryHandler,
+    SuperAdminLoginUseCase,
+    SuperAdminRefreshTokenUseCase,
+    SuperAdminLogoutUseCase,
+    SuperAdminsRepository,
+    SuperAdminSessionsRepository,
+    SuperAdminAuthSessionService,
+    SuperAdminGuard,
+    SuperAdminRefreshTokenGuard,
     GetUsersCountQueryHandler,
     GetUserForGraphQLQueryHandler,
     GetUsersForGraphQLQueryHandler,
@@ -137,6 +156,7 @@ import { ProfileQueryHandler } from './application/query-handler/auth/profile.qu
     GoogleStrategy,
     GithubStrategy,
     AccessTokenGuard,
+    MeAccessTokenGuard,
     AdminGuard,
     OptionalAccessTokenGuard,
     LocationsRepository,

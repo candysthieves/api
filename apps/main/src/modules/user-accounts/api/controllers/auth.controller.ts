@@ -24,7 +24,7 @@ import { RefreshTokenGuard } from '../guards/refresh-token.guard.js';
 import { LogoutCommand } from '../../application/use-cases/auth-use-cases/logout.usecase.js';
 import { User } from '../decorators/user.decorator.js';
 import {
-  type JwtAccessPayload,
+  type MeJwtPayload,
   type JwtRefreshPayload,
 } from '../../../../core/types/jwt-payload.type.js';
 import { RefreshTokenCommand } from '../../application/use-cases/auth-use-cases/refresh-token,usecase.js';
@@ -61,7 +61,8 @@ import { ApiGithubAuth } from '../../../../core/swagger/auth-dto/github-oauth.sw
 import { ApiGithubCallback } from '../../../../core/swagger/auth-dto/github-oauth-callback.swagger.js';
 import { ProfileViewType } from '../view-types/auth/profile-view.type.js';
 
-import { AccessTokenGuard } from '../guards/access-token.guard.js';
+import { MeAccessTokenGuard } from '../guards/me-access-token.guard.js';
+import { MeAuth } from '../decorators/me-auth.decorator.js';
 import { ApiGetProfile } from '../../../../core/swagger/auth-dto/get-profile.swagger.js';
 import { ProfileQuery } from '../../application/query-handler/auth/profile.query-handler.js';
 
@@ -251,11 +252,10 @@ export class AuthController {
 
   @Get('me')
   @ApiGetProfile()
-  @UseGuards(AccessTokenGuard)
-  async profile(@User() user: JwtAccessPayload): Promise<ProfileViewType> {
-    const { userId } = user;
+  @UseGuards(MeAccessTokenGuard)
+  async profile(@MeAuth() auth: MeJwtPayload): Promise<ProfileViewType> {
     return this.queryBus.execute<ProfileQuery, ProfileViewType>(
-      new ProfileQuery(userId),
+      new ProfileQuery(auth),
     );
   }
 }

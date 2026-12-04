@@ -33,8 +33,12 @@ export class UsersResolver {
     page?: number,
     @Args('pageSize', { type: () => Int, nullable: true, defaultValue: 8 })
     pageSize?: number,
+    @Args('searchByUsername', { type: () => String, nullable: true })
+    searchByUsername?: string,
   ): Promise<UserModel[]> {
-    return this.queryBus.execute(new GetUsersForGraphQLQuery(page, pageSize));
+    return this.queryBus.execute(
+      new GetUsersForGraphQLQuery(page, pageSize, searchByUsername),
+    );
   }
 
   @ResolveField(() => [PostModel])
