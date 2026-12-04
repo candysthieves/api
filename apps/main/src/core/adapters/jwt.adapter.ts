@@ -8,14 +8,6 @@ import {
 import { DomainExceptions } from '../exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../exceptions/domain-exception-code.js';
 
-type RawJwtPayload = {
-  userId?: unknown;
-  sessionId?: unknown;
-  role?: unknown;
-  iat: number;
-  exp: number;
-};
-
 @Injectable()
 export class JwtAdapter {
   private readonly jwt_secret_key: string;
@@ -84,34 +76,35 @@ export class JwtAdapter {
   }
 
   async verifyAccessToken(accessToken: string): Promise<JwtAccessPayload> {
-    const payload = await this.verifyRawToken(
-      accessToken,
-      this.jwt_secret_key,
-      'access',
-    );
-    return this.extractAccessPayload(payload, 'user');
+    const payload = await this.verifyAccessJwt(accessToken);
+    if (payload.role !== undefined && payload.role !== 'user') {
+      DomainExceptions.invalidToken(
+        ErrorStatus.ACCESS_TOKEN_INVALID,
+        'token',
+        'Invalid access token',
+      );
+    }
+    return { ...payload, role: 'user' };
   }
 
   async verifySuperAdminAccessToken(
     accessToken: string,
   ): Promise<JwtAccessPayload> {
-    const payload = await this.verifyRawToken(
-      accessToken,
-      this.jwt_secret_key,
-      'access',
-    );
-    return this.extractAccessPayload(payload, 'super-admin');
+    const payload = await this.verifyAccessJwt(accessToken);
+    if (payload.role !== 'super-admin') {
+      DomainExceptions.invalidToken(
+        ErrorStatus.ACCESS_TOKEN_INVALID,
+        'token',
+        'Invalid access token',
+      );
+    }
+    return { ...payload, role: 'super-admin' };
   }
 
   async verifyMeAccessToken(accessToken: string): Promise<JwtAccessPayload> {
-    const payload = await this.verifyRawToken(
-      accessToken,
-      this.jwt_secret_key,
-      'access',
-    );
-    const expectedRole =
-      payload.role === 'super-admin' ? 'super-admin' : 'user';
-    return this.extractAccessPayload(payload, expectedRole);
+    const payload = await this.verifyAccessJwt(accessToken);
+    const role = payload.role === 'super-admin' ? 'super-admin' : 'user';
+    return { ...payload, role };
   }
 
   decodeRefreshToken(refreshToken: string): JwtRefreshPayload {
@@ -120,110 +113,84 @@ export class JwtAdapter {
   }
 
   async verifyRefreshToken(refreshToken: string): Promise<JwtRefreshPayload> {
-    const payload = await this.verifyRawToken(
-      refreshToken,
-      this.jwt_secret_refresh_key,
-      'refresh',
-    );
-    return this.extractRefreshPayload(payload, 'user');
-  }
-
-  async verifySuperAdminRefreshToken(
-    refreshToken: string,
-  ): Promise<JwtRefreshPayload> {
-    const payload = await this.verifyRawToken(
-      refreshToken,
-      this.jwt_secret_refresh_key,
-      'refresh',
-    );
-    return this.extractRefreshPayload(payload, 'super-admin');
-  }
-
-  private extractAccessPayload(
-    payload: RawJwtPayload,
-    expectedRole: JwtAccessPayload['role'],
-  ): JwtAccessPayload {
-    const userId = Number(payload.userId);
-    if (
-      !this.matchesRole(payload.role, expectedRole) ||
-      !Number.isInteger(userId) ||
-      userId <= 0
-    ) {
-      DomainExceptions.invalidToken(
-        ErrorStatus.ACCESS_TOKEN_INVALID,
-        'token',
-        'Invalid access token',
-      );
-    }
-    return { userId, role: expectedRole, iat: payload.iat, exp: payload.exp };
-  }
-
-  private extractRefreshPayload(
-    payload: RawJwtPayload,
-    expectedRole: JwtRefreshPayload['role'],
-  ): JwtRefreshPayload {
-    const userId = Number(payload.userId);
-    if (
-      !this.matchesRole(payload.role, expectedRole) ||
-      !Number.isInteger(userId) ||
-      userId <= 0 ||
-      typeof payload.sessionId !== 'string' ||
-      !payload.sessionId
-    ) {
+    const payload = await this.verifyRefreshJwt(refreshToken);
+    if (payload.role !== undefined && payload.role !== 'user') {
       DomainExceptions.invalidToken(
         ErrorStatus.REFRESH_TOKEN_INVALID,
         'token',
         'Invalid refresh token',
       );
     }
-    return {
-      userId,
-      sessionId: payload.sessionId,
-      role: expectedRole,
-      iat: payload.iat,
-      exp: payload.exp,
-    };
+    return { ...payload, role: 'user' };
   }
 
-  private matchesRole(
-    actualRole: unknown,
-    expectedRole: JwtAccessPayload['role'],
-  ): boolean {
-    if (expectedRole === 'user') {
-      return actualRole === undefined || actualRole === 'user';
+  async verifySuperAdminRefreshToken(
+    refreshToken: string,
+  ): Promise<JwtRefreshPayload> {
+    const payload = await this.verifyRefreshJwt(refreshToken);
+    if (payload.role !== 'super-admin') {
+      DomainExceptions.invalidToken(
+        ErrorStatus.REFRESH_TOKEN_INVALID,
+        'token',
+        'Invalid refresh token',
+      );
     }
-    return actualRole === 'super-admin';
+    return { ...payload, role: 'super-admin' };
   }
 
-  private async verifyRawToken(
-    token: string,
-    secret: string,
-    kind: 'access' | 'refresh',
-  ): Promise<RawJwtPayload> {
+  private async verifyAccessJwt(
+    accessToken: string,
+  ): Promise<JwtAccessPayload> {
     try {
-      return await this.jwtService.verifyAsync<RawJwtPayload>(token, {
-        secret,
-      });
+      const payload = await this.jwtService.verifyAsync<JwtAccessPayload>(
+        accessToken,
+        { secret: this.jwt_secret_key },
+      );
+      return { ...payload, userId: Number(payload.userId) };
     } catch (error) {
       if (error instanceof Error && error.name === 'TokenExpiredError') {
         DomainExceptions.unauthorized(
-          kind === 'access'
-            ? ErrorStatus.ACCESS_TOKEN_EXPIRED
-            : ErrorStatus.REFRESH_TOKEN_EXPIRED,
+          ErrorStatus.ACCESS_TOKEN_EXPIRED,
           'token',
-          kind === 'access'
-            ? 'Access token has expired'
-            : 'Refresh token has expired',
+          'Access token has expired',
         );
       }
 
       if (error instanceof Error && error.name === 'JsonWebTokenError') {
         DomainExceptions.invalidToken(
-          kind === 'access'
-            ? ErrorStatus.ACCESS_TOKEN_INVALID
-            : ErrorStatus.REFRESH_TOKEN_INVALID,
+          ErrorStatus.ACCESS_TOKEN_INVALID,
           'token',
-          kind === 'access' ? 'Invalid access token' : 'Invalid refresh token',
+          'Invalid access token',
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  private async verifyRefreshJwt(
+    refreshToken: string,
+  ): Promise<JwtRefreshPayload> {
+    try {
+      const payload = await this.jwtService.verifyAsync<JwtRefreshPayload>(
+        refreshToken,
+        { secret: this.jwt_secret_refresh_key },
+      );
+      return { ...payload, userId: Number(payload.userId) };
+    } catch (error) {
+      if (error instanceof Error && error.name === 'TokenExpiredError') {
+        DomainExceptions.unauthorized(
+          ErrorStatus.REFRESH_TOKEN_EXPIRED,
+          'token',
+          'Refresh token has expired',
+        );
+      }
+
+      if (error instanceof Error && error.name === 'JsonWebTokenError') {
+        DomainExceptions.invalidToken(
+          ErrorStatus.REFRESH_TOKEN_INVALID,
+          'token',
+          'Invalid refresh token',
         );
       }
 
