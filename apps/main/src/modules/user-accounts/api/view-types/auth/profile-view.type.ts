@@ -15,5 +15,3 @@ export type SuperAdminProfileViewType = {
   createdAt: Date;
   role: 'super-admin';
 };
-
-export type ProfileViewType = UserProfileViewType | SuperAdminProfileViewType;

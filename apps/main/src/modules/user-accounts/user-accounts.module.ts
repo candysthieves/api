@@ -39,7 +39,6 @@ import { DeleteOtherSessionsUsecase } from './application/use-cases/sessions-use
 import { AuthController } from './api/controllers/auth.controller.js';
 import { SuperAdminAuthController } from './api/controllers/super-admin-auth.controller.js';
 import { AccessTokenGuard } from './api/guards/access-token.guard.js';
-import { MeAccessTokenGuard } from './api/guards/me-access-token.guard.js';
 import { AdminGuard } from './api/guards/admin.guard.js';
 import { SuperAdminGuard } from './api/guards/super-admin.guard.js';
 import { SuperAdminRefreshTokenGuard } from './api/guards/super-admin-refresh-token.guard.js';
@@ -75,6 +74,7 @@ import { GetCitiesQueryHandler } from './application/query-handler/locations/get
 import { GetCountriesQueryHandler } from './application/query-handler/locations/get-countries.query-handler.js';
 import { LocationsRepository } from './infrastructure/repositories/locations-repositories/locations.repository.js';
 import { ProfileQueryHandler } from './application/query-handler/auth/profile.query-handler.js';
+import { SuperAdminProfileQueryHandler } from './application/query-handler/auth/super-admin-profile.query-handler.js';
 import { SuperAdminAuthSessionService } from './application/services/super-admin-auth-session.service.js';
 import { SuperAdminLoginUseCase } from './application/use-cases/auth-use-cases/super-admin-login.usecase.js';
 import { SuperAdminLogoutUseCase } from './application/use-cases/auth-use-cases/super-admin-logout.usecase.js';
@@ -122,6 +122,7 @@ import { SuperAdminSessionsRepository } from './infrastructure/repositories/supe
     FindAllSessionsQueryHandler,
     GetAvatarQueryHandler,
     ProfileQueryHandler,
+    SuperAdminProfileQueryHandler,
     SuperAdminLoginUseCase,
     SuperAdminRefreshTokenUseCase,
     SuperAdminLogoutUseCase,
@@ -156,7 +157,6 @@ import { SuperAdminSessionsRepository } from './infrastructure/repositories/supe
     GoogleStrategy,
     GithubStrategy,
     AccessTokenGuard,
-    MeAccessTokenGuard,
     AdminGuard,
     OptionalAccessTokenGuard,
     LocationsRepository,

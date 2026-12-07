@@ -101,12 +101,6 @@ export class JwtAdapter {
     return { ...payload, role: 'super-admin' };
   }
 
-  async verifyMeAccessToken(accessToken: string): Promise<JwtAccessPayload> {
-    const payload = await this.verifyAccessJwt(accessToken);
-    const role = payload.role === 'super-admin' ? 'super-admin' : 'user';
-    return { ...payload, role };
-  }
-
   decodeRefreshToken(refreshToken: string): JwtRefreshPayload {
     const payload = this.jwtService.decode<JwtRefreshPayload>(refreshToken);
     return { ...payload, userId: Number(payload.userId) };

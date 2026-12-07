@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -8,30 +9,38 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { CommandBus } from '@nestjs/cqrs';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiTags } from '@nestjs/swagger';
 import { type Request, type Response } from 'express';
 import { CookieAdapter } from '../../../../core/adapters/cookie.adapter.js';
 import { AccessTokenType } from '../../../../core/types/access-token.type.js';
 import { AccessAndRefreshTokensType } from '../../../../core/types/access-and-refresh-tokens.type.js';
-import { type JwtRefreshPayload } from '../../../../core/types/jwt-payload.type.js';
+import {
+  type JwtAccessPayload,
+  type JwtRefreshPayload,
+} from '../../../../core/types/jwt-payload.type.js';
 import {
   ApiSuperAdminLogin,
   ApiSuperAdminLogout,
+  ApiSuperAdminMe,
   ApiSuperAdminRefreshToken,
 } from '../../../../core/swagger/auth-dto/super-admin-auth.swagger.js';
 import { SuperAdminLoginDto } from '../dto/auth/super-admin-login.dto.js';
 import { SuperAdmin } from '../decorators/super-admin.decorator.js';
+import { SuperAdminGuard } from '../guards/super-admin.guard.js';
 import { SuperAdminRefreshTokenGuard } from '../guards/super-admin-refresh-token.guard.js';
+import { SuperAdminProfileViewType } from '../view-types/auth/profile-view.type.js';
 import { SuperAdminLoginCommand } from '../../application/use-cases/auth-use-cases/super-admin-login.usecase.js';
 import { SuperAdminRefreshTokenCommand } from '../../application/use-cases/auth-use-cases/super-admin-refresh-token.usecase.js';
 import { SuperAdminLogoutCommand } from '../../application/use-cases/auth-use-cases/super-admin-logout.usecase.js';
+import { SuperAdminProfileQuery } from '../../application/query-handler/auth/super-admin-profile.query-handler.js';
 
 @ApiTags('Super Admin Authentication')
 @Controller('super-admin/auth')
 export class SuperAdminAuthController {
   constructor(
     private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
     private readonly cookieAdapter: CookieAdapter,
   ) {}
 
@@ -90,5 +99,17 @@ export class SuperAdminAuthController {
     );
 
     this.cookieAdapter.clearRefreshCookie(res);
+  }
+
+  @Get('me')
+  @UseGuards(SuperAdminGuard)
+  @ApiSuperAdminMe()
+  async me(
+    @SuperAdmin() superAdmin: JwtAccessPayload,
+  ): Promise<SuperAdminProfileViewType> {
+    return this.queryBus.execute<
+      SuperAdminProfileQuery,
+      SuperAdminProfileViewType
+    >(new SuperAdminProfileQuery(superAdmin.userId));
   }
 }

@@ -53,17 +53,6 @@ describe('JwtAdapter (user vs super-admin token isolation)', () => {
     expect(refreshPayload.role).toBe('super-admin');
   });
 
-  it('verifies both user and super-admin access tokens in verifyMeAccessToken', async () => {
-    const userAccessToken = await jwtAdapter.createAccessToken(11);
-    const saAccessToken = await jwtAdapter.createSuperAdminAccessToken(22);
-
-    const meUser = await jwtAdapter.verifyMeAccessToken(userAccessToken);
-    expect(meUser).toMatchObject({ role: 'user', userId: 11 });
-
-    const meAdmin = await jwtAdapter.verifyMeAccessToken(saAccessToken);
-    expect(meAdmin).toMatchObject({ role: 'super-admin', userId: 22 });
-  });
-
   it('rejects regular user tokens in super-admin verifiers', async () => {
     const userAccessToken = await jwtAdapter.createAccessToken(1);
     const userRefreshToken = await jwtAdapter.createRefreshToken(

@@ -9,7 +9,3 @@ export type RequestWithSuperAdmin<T = JwtAccessPayload | JwtRefreshPayload> =
   Request & {
     superAdmin: T;
   };
-
-export type RequestWithMeAuth = Request & {
-  meAuth: JwtAccessPayload;
-};
