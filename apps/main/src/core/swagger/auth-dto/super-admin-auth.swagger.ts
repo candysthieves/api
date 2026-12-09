@@ -70,16 +70,11 @@ export function ApiSuperAdminMe() {
       description: 'Success',
       schema: {
         type: 'object',
-        required: ['id', 'email', 'createdAt', 'role'],
+        required: ['id', 'email', 'createdAt'],
         properties: {
           id: { type: 'string' },
           email: { type: 'string' },
           createdAt: { type: 'string', format: 'date-time' },
-          role: {
-            type: 'string',
-            enum: ['super-admin'],
-            example: 'super-admin',
-          },
         },
       },
     }),

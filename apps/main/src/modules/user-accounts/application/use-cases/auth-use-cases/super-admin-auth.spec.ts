@@ -144,7 +144,6 @@ describe('SuperAdmin authentication flow', () => {
       decodeRefreshToken: jest.fn().mockReturnValue({
         userId: 5,
         sessionId: 'sess-1',
-        role: 'super-admin',
         iat: 1000,
         exp: 2000,
       }),
@@ -168,7 +167,6 @@ describe('SuperAdmin authentication flow', () => {
     const payload = {
       userId: 5,
       sessionId: 'sess-1',
-      role: 'super-admin' as const,
       iat: 500,
       exp: 1500,
     };
@@ -197,14 +195,12 @@ describe('SuperAdmin authentication flow', () => {
         .fn<
           () => Promise<{
             userId: number;
-            role: 'super-admin';
             iat: number;
             exp: number;
           }>
         >()
         .mockResolvedValue({
           userId: 3,
-          role: 'super-admin',
           iat: 1,
           exp: 2,
         }),
@@ -213,7 +209,6 @@ describe('SuperAdmin authentication flow', () => {
           () => Promise<{
             userId: number;
             sessionId: string;
-            role: 'super-admin';
             iat: number;
             exp: number;
           }>
@@ -221,7 +216,6 @@ describe('SuperAdmin authentication flow', () => {
         .mockResolvedValue({
           userId: 3,
           sessionId: 'sess-3',
-          role: 'super-admin',
           iat: 10,
           exp: 20,
         }),
@@ -249,7 +243,6 @@ describe('SuperAdmin authentication flow', () => {
     ).resolves.toBe(true);
     expect(accessReq.superAdmin).toEqual({
       userId: 3,
-      role: 'super-admin',
       iat: 1,
       exp: 2,
     });

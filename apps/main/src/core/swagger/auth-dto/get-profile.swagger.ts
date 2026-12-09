@@ -23,7 +23,6 @@ export function ApiGetProfile() {
           'username',
           'isEmailConfirmed',
           'subscription_type',
-          'role',
         ],
         properties: {
           id: { type: 'string' },
@@ -37,7 +36,6 @@ export function ApiGetProfile() {
             enum: ['Personal', 'Business'],
             example: 'Personal',
           },
-          role: { type: 'string', enum: ['user'], example: 'user' },
         },
       },
     }),

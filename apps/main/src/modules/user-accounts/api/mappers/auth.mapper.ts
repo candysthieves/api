@@ -14,7 +14,6 @@ export class AuthMapper {
       lastName: user.lastName,
       isEmailConfirmed: user.isEmailConfirmed,
       subscription_type: user.paymentStatus,
-      role: 'user',
     };
   }
 
@@ -25,7 +24,6 @@ export class AuthMapper {
       id: String(superAdmin.id),
       email: superAdmin.email,
       createdAt: superAdmin.createdAt,
-      role: 'super-admin',
     };
   }
 }

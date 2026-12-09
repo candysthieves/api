@@ -19,7 +19,6 @@ describe('GET /super-admin/auth/me', () => {
     const verifySuperAdminAccessToken = jest
       .fn<() => Promise<unknown>>()
       .mockResolvedValueOnce({
-        role: 'super-admin',
         userId: 3,
         iat: 1,
         exp: 2,
@@ -49,7 +48,6 @@ describe('GET /super-admin/auth/me', () => {
     expect(verifySuperAdminAccessToken).toHaveBeenCalledWith('admin-token');
     expect(findById).toHaveBeenCalledWith(3);
     expect(adminReq.superAdmin).toEqual({
-      role: 'super-admin',
       userId: 3,
       iat: 1,
       exp: 2,
@@ -78,7 +76,6 @@ describe('GET /super-admin/auth/me', () => {
       id: '3',
       email: 'sa@example.com',
       createdAt,
-      role: 'super-admin',
     });
 
     await expect(

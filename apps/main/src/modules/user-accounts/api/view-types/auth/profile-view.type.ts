@@ -6,12 +6,10 @@ export type UserProfileViewType = {
   lastName: string | null;
   isEmailConfirmed: boolean;
   subscription_type: 'Personal' | 'Business';
-  role: 'user';
 };
 
 export type SuperAdminProfileViewType = {
   id: string;
   email: string;
   createdAt: Date;
-  role: 'super-admin';
 };

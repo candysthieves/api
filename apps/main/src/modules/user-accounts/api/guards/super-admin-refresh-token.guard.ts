@@ -59,7 +59,6 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
     req.superAdmin = {
       userId: payload.userId,
       sessionId: payload.sessionId,
-      role: payload.role,
       iat: payload.iat,
       exp: payload.exp,
     };

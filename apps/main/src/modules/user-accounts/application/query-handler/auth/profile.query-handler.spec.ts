@@ -14,7 +14,7 @@ describe('GET /auth/me (user only)', () => {
   it('AccessTokenGuard attaches verified user payload to request.user', async () => {
     const verifyAccessToken = jest
       .fn<() => Promise<unknown>>()
-      .mockResolvedValueOnce({ role: 'user', userId: 10, iat: 1, exp: 2 });
+      .mockResolvedValueOnce({ userId: 10, iat: 1, exp: 2 });
 
     const guard = new AccessTokenGuard({
       verifyAccessToken,
@@ -35,14 +35,13 @@ describe('GET /auth/me (user only)', () => {
     await expect(guard.canActivate(makeContext(userReq))).resolves.toBe(true);
     expect(verifyAccessToken).toHaveBeenCalledWith('user-token');
     expect(userReq.user).toEqual({
-      role: 'user',
       userId: 10,
       iat: 1,
       exp: 2,
     });
   });
 
-  it('ProfileQueryHandler returns user profile with role "user"', async () => {
+  it('ProfileQueryHandler returns user profile', async () => {
     const findByIdOrNotFound = jest
       .fn<() => Promise<unknown>>()
       .mockResolvedValue({
@@ -70,7 +69,6 @@ describe('GET /auth/me (user only)', () => {
       lastName: 'Doe',
       isEmailConfirmed: true,
       subscription_type: 'Personal',
-      role: 'user',
     });
   });
 });
