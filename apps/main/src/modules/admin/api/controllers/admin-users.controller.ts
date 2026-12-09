@@ -7,7 +7,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiTags } from '@nestjs/swagger';
 import { PositiveIntPipe } from '../../../user-accounts/api/pipes/positive-int.pipe.js';
 import {
   ApiDeleteAllUsers,
@@ -20,7 +20,6 @@ import { PermissionsGuard } from '../guards/permissions.guard.js';
 import { AdminGuard } from '../guards/admin.guard.js';
 
 @ApiTags('Admin Users')
-@ApiBearerAuth()
 @UseGuards(AdminGuard, PermissionsGuard)
 @Controller('admin/users')
 export class AdminUsersController {
