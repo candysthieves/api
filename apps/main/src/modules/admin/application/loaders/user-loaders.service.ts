@@ -1,7 +1,7 @@
 import { Injectable, Scope } from '@nestjs/common';
 import DataLoader from 'dataloader';
-import { PostsQueryRepository } from '../../infrastructure/repositories/post-repositories/posts.query.repository.js';
-import { PostsMapper } from '../../api/mappers/posts.mapper.js';
+import { PostsQueryRepository } from '../../../user-accounts/infrastructure/repositories/post-repositories/posts.query.repository.js';
+import { PostsMapper } from '../../../user-accounts/api/mappers/posts.mapper.js';
 import { PostModel } from '../../api/models/post.model.js';
 
 @Injectable({ scope: Scope.REQUEST })

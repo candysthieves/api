@@ -39,7 +39,10 @@ export class JwtAdapter {
   }
 
   async createRefreshToken(userId: number, sessionId: string) {
-    const payload = { userId: String(userId), sessionId };
+    const payload = {
+      userId: String(userId),
+      sessionId,
+    };
 
     return this.jwtService.signAsync(payload, {
       secret: this.jwt_secret_refresh_key,
@@ -47,7 +50,50 @@ export class JwtAdapter {
     });
   }
 
+  async createAdminAccessToken(AdminId: number, permissions: string[] = []) {
+    return this.jwtService.signAsync(
+      { userId: String(AdminId), permissions },
+      {
+        secret: this.jwt_secret_key,
+        expiresIn: this.jwt_expires_in,
+      },
+    );
+  }
+
+  async createAdminRefreshToken(
+    AdminId: number,
+    sessionId: string,
+    permissions: string[] = [],
+  ) {
+    return this.jwtService.signAsync(
+      {
+        userId: String(AdminId),
+        sessionId,
+        permissions,
+      },
+      {
+        secret: this.jwt_secret_refresh_key,
+        expiresIn: this.jwt_refresh_expires_in,
+      },
+    );
+  }
+
   async verifyAccessToken(accessToken: string): Promise<JwtAccessPayload> {
+    return this.verifyAccessJwt(accessToken);
+  }
+
+  decodeRefreshToken(refreshToken: string): JwtRefreshPayload {
+    const payload = this.jwtService.decode<JwtRefreshPayload>(refreshToken);
+    return { ...payload, userId: Number(payload.userId) };
+  }
+
+  async verifyRefreshToken(refreshToken: string): Promise<JwtRefreshPayload> {
+    return this.verifyRefreshJwt(refreshToken);
+  }
+
+  private async verifyAccessJwt(
+    accessToken: string,
+  ): Promise<JwtAccessPayload> {
     try {
       const payload = await this.jwtService.verifyAsync<JwtAccessPayload>(
         accessToken,
@@ -75,12 +121,9 @@ export class JwtAdapter {
     }
   }
 
-  decodeRefreshToken(refreshToken: string): JwtRefreshPayload {
-    const payload = this.jwtService.decode<JwtRefreshPayload>(refreshToken);
-    return { ...payload, userId: Number(payload.userId) };
-  }
-
-  async verifyRefreshToken(refreshToken: string): Promise<JwtRefreshPayload> {
+  private async verifyRefreshJwt(
+    refreshToken: string,
+  ): Promise<JwtRefreshPayload> {
     try {
       const payload = await this.jwtService.verifyAsync<JwtRefreshPayload>(
         refreshToken,

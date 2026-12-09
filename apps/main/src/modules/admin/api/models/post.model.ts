@@ -1,5 +1,5 @@
 import { ObjectType, Field, ID, Int } from '@nestjs/graphql';
-import { PostFileModel } from './post-file.model.js';
+import { PostFileModel } from '../../../user-accounts/api/models/post-file.model.js';
 
 @ObjectType('Post')
 export class PostModel {

@@ -7,6 +7,10 @@ import {
   Int,
 } from '@nestjs/graphql';
 import { QueryBus } from '@nestjs/cqrs';
+import { UseGuards } from '@nestjs/common';
+import { AdminGuard } from '../guards/admin.guard.js';
+import { PermissionsGuard } from '../guards/permissions.guard.js';
+import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { UserModel } from '../models/user.model.js';
 import { PostModel } from '../models/post.model.js';
 import { UserLoadersService } from '../../application/loaders/user-loaders.service.js';
@@ -14,6 +18,8 @@ import { GetUserForGraphQLQuery } from '../../application/query-handler/users/ge
 import { GetUsersForGraphQLQuery } from '../../application/query-handler/users/get-users-for-graphql.query-handler.js';
 
 @Resolver(() => UserModel)
+@UseGuards(AdminGuard, PermissionsGuard)
+@Permissions('users:read')
 export class UsersResolver {
   constructor(
     private readonly queryBus: QueryBus,
@@ -33,11 +39,16 @@ export class UsersResolver {
     page?: number,
     @Args('pageSize', { type: () => Int, nullable: true, defaultValue: 8 })
     pageSize?: number,
+    @Args('searchByUsername', { type: () => String, nullable: true })
+    searchByUsername?: string,
   ): Promise<UserModel[]> {
-    return this.queryBus.execute(new GetUsersForGraphQLQuery(page, pageSize));
+    return this.queryBus.execute(
+      new GetUsersForGraphQLQuery(page, pageSize, searchByUsername),
+    );
   }
 
   @ResolveField(() => [PostModel])
+  @Permissions('posts:read')
   async posts(@Parent() user: UserModel): Promise<PostModel[]> {
     return this.userLoaders.postsByUserIdLoader.load(user.id);
   }

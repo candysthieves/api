@@ -59,7 +59,7 @@ import { ApiGoogleCallback } from '../../../../core/swagger/auth-dto/google-oaut
 import { ApiGoogleAuth } from '../../../../core/swagger/auth-dto/google-oauth.swagger.js';
 import { ApiGithubAuth } from '../../../../core/swagger/auth-dto/github-oauth.swagger.js';
 import { ApiGithubCallback } from '../../../../core/swagger/auth-dto/github-oauth-callback.swagger.js';
-import { ProfileViewType } from '../view-types/auth/profile-view.type.js';
+import { UserProfileViewType } from '../view-types/auth/profile-view.type.js';
 
 import { AccessTokenGuard } from '../guards/access-token.guard.js';
 import { ApiGetProfile } from '../../../../core/swagger/auth-dto/get-profile.swagger.js';
@@ -252,10 +252,9 @@ export class AuthController {
   @Get('me')
   @ApiGetProfile()
   @UseGuards(AccessTokenGuard)
-  async profile(@User() user: JwtAccessPayload): Promise<ProfileViewType> {
-    const { userId } = user;
-    return this.queryBus.execute<ProfileQuery, ProfileViewType>(
-      new ProfileQuery(userId),
+  async profile(@User() user: JwtAccessPayload): Promise<UserProfileViewType> {
+    return this.queryBus.execute<ProfileQuery, UserProfileViewType>(
+      new ProfileQuery(user.userId),
     );
   }
 }

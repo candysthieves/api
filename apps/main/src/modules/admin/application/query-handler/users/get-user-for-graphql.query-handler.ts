@@ -1,6 +1,6 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { UsersQueryRepository } from '../../../infrastructure/repositories/user-repositories/users.query.repository.js';
-import { UsersMapper } from '../../../api/mappers/users.mapper.js';
+import { UsersQueryRepository } from '../../../../user-accounts/infrastructure/repositories/user-repositories/users.query.repository.js';
+import { UsersMapper } from '../../../../user-accounts/api/mappers/users.mapper.js';
 import { UserModel } from '../../../api/models/user.model.js';
 
 export class GetUserForGraphQLQuery {

@@ -1,4 +1,4 @@
-export type ProfileViewType = {
+export type UserProfileViewType = {
   id: string;
   email: string;
   username: string;
@@ -6,4 +6,10 @@ export type ProfileViewType = {
   lastName: string | null;
   isEmailConfirmed: boolean;
   subscription_type: 'Personal' | 'Business';
+};
+
+export type AdminProfileViewType = {
+  id: string;
+  email: string;
+  createdAt: Date;
 };

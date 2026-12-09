@@ -1,3 +1,9 @@
+export type JwtAccessPayload = {
+  userId: number;
+  iat: number;
+  exp: number;
+};
+
 export type JwtRefreshPayload = {
   userId: number;
   sessionId: string;
@@ -5,8 +11,17 @@ export type JwtRefreshPayload = {
   exp: number;
 };
 
-export type JwtAccessPayload = {
+export type JwtAdminAccessPayload = {
   userId: number;
+  permissions?: string[];
+  iat: number;
+  exp: number;
+};
+
+export type JwtAdminRefreshPayload = {
+  userId: number;
+  sessionId: string;
+  permissions?: string[];
   iat: number;
   exp: number;
 };

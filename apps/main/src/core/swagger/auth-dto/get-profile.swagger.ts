@@ -10,7 +10,6 @@ import {
 export function ApiGetProfile() {
   return applyDecorators(
     ApiBearerAuth('accessToken'),
-    // ApiCookieAuth('refreshToken'),
     ApiOperation({
       summary: 'Get current user profile',
     }),
@@ -26,26 +25,12 @@ export function ApiGetProfile() {
           'subscription_type',
         ],
         properties: {
-          id: {
-            type: 'string',
-          },
-          email: {
-            type: 'string',
-          },
-          username: {
-            type: 'string',
-          },
-          firstName: {
-            type: 'string',
-            nullable: true,
-          },
-          lastName: {
-            type: 'string',
-            nullable: true,
-          },
-          isEmailConfirmed: {
-            type: 'boolean',
-          },
+          id: { type: 'string' },
+          email: { type: 'string' },
+          username: { type: 'string' },
+          firstName: { type: 'string', nullable: true },
+          lastName: { type: 'string', nullable: true },
+          isEmailConfirmed: { type: 'boolean' },
           subscription_type: {
             type: 'string',
             enum: ['Personal', 'Business'],

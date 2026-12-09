@@ -1,4 +1,4 @@
-﻿export enum DomainExceptionCode {
+export enum DomainExceptionCode {
   // Common
   NotFound = 1,
   BadRequest = 2,
@@ -70,4 +70,7 @@ export enum ErrorStatus {
 
   // Notifications
   NOTIFICATIONS_SERVICE_UNAVAILABLE = 97,
+
+  // Admin
+  ADMIN_INVALID_CREDENTIALS = 98,
 }
