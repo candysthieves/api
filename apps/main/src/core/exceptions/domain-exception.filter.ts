@@ -16,12 +16,14 @@ export class DomainExceptionFilter implements ExceptionFilter<DomainException> {
   private readonly logger = new Logger(DomainExceptionFilter.name);
 
   catch(exception: DomainException, host: ArgumentsHost): void | GraphQLError {
+    const errorResponse = {
+      code: exception.errorCode,
+      errorsMessages: exception.errors,
+    };
+
     if (host.getType<GqlContextType>() === 'graphql') {
       return new GraphQLError(exception.message, {
-        extensions: {
-          code: exception.errorCode,
-          errorsMessages: exception.errors,
-        },
+        extensions: errorResponse,
       });
     }
 
@@ -65,9 +67,6 @@ export class DomainExceptionFilter implements ExceptionFilter<DomainException> {
       `${request.method} ${request.path}: HTTP ${status}, error ${exception.errorCode}`,
     );
 
-    response.status(status).json({
-      code: exception.errorCode,
-      errorsMessages: exception.errors,
-    });
+    response.status(status).json(errorResponse);
   }
 }

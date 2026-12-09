@@ -57,6 +57,24 @@ $ pnpm run test:e2e
 $ pnpm run test:cov
 ```
 
+## Ошибки API для фронтенда
+
+Доменная ошибка имеет общий формат для REST и GraphQL:
+
+```json
+{
+  "code": 83,
+  "errorsMessages": [
+    { "field": "permissions", "message": "Insufficient permissions" }
+  ]
+}
+```
+
+- **REST** возвращает этот объект в теле ответа. Для ошибки доступа из примера HTTP-статус — `403`.
+- **GraphQL** возвращает этот объект в `errors[].extensions`. Проверяйте массив `errors`, даже если HTTP-статус — `200`. Ответ может одновременно содержать ошибки и данные в `data`.
+
+Передавайте в общий обработчик UI тело ошибки REST или `extensions` каждой доменной ошибки GraphQL. `code` — код приложения. Ошибки сети, синтаксиса и валидации GraphQL обрабатывайте отдельно, если у них нет `extensions.code` с числовым значением и массива `extensions.errorsMessages`.
+
 ## Deployment
 
 ### User avatar upload
