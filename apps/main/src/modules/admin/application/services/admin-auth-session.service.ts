@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtAdapter } from '../../../../core/adapters/jwt.adapter.js';
 import { AppConfig } from '../../../../app.config.js';
 import { AccessAndRefreshTokensType } from '../../../../core/types/access-and-refresh-tokens.type.js';
-import { SuperAdminSessionsRepository } from '../../infrastructure/repositories/super-admin-repositories/super-admin-sessions.repository.js';
+import { SuperAdminSessionsRepository } from '../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
 
 @Injectable()
 export class SuperAdminAuthSessionService {
@@ -36,7 +36,7 @@ export class SuperAdminAuthSessionService {
       session.id,
       permissions,
     );
-    const refreshPayload = this.jwtAdapter.decodeRefreshToken(refreshToken);
+    const refreshPayload = this.jwtAdapter.decodeAdminRefreshToken(refreshToken);
 
     await this.sessionsRepository.updateTokenDates(
       session.id,

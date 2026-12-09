@@ -10,7 +10,7 @@ import {
 } from '../../../../core/types/prisma/json-types.js';
 import { GetMyAvatarType } from '../view-types/users/get-my-avatar.type.js';
 import { LocationsMapper } from './locations.mapper.js';
-import { UserModel } from '../models/user.model.js';
+import { UserModel } from '../../../admin/api/models/user.model.js';
 
 export class UsersMapper {
   static getDefaultAvatar(): AvatarImage {

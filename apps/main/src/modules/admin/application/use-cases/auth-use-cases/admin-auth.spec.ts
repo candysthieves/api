@@ -8,26 +8,26 @@ import { ExecutionContext } from '@nestjs/common';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { SuperAdminLoginDto } from '../../../api/dto/auth/super-admin-login.dto.js';
+import { SuperAdminLoginDto } from '../../../api/dto/auth/admin-login.dto.js';
 import { HashAdapter } from '../../../../../core/adapters/hash.adapter.js';
 import { JwtAdapter } from '../../../../../core/adapters/jwt.adapter.js';
-import { SuperAdminsRepository } from '../../../infrastructure/repositories/super-admin-repositories/super-admins.repository.js';
-import { SuperAdminSessionsRepository } from '../../../infrastructure/repositories/super-admin-repositories/super-admin-sessions.repository.js';
-import { SuperAdminAuthSessionService } from '../../services/super-admin-auth-session.service.js';
+import { SuperAdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
+import { SuperAdminSessionsRepository } from '../../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
+import { SuperAdminAuthSessionService } from '../../services/admin-auth-session.service.js';
 import {
   SuperAdminLoginCommand,
   SuperAdminLoginUseCase,
-} from './super-admin-login.usecase.js';
+} from './admin-login.usecase.js';
 import {
   SuperAdminRefreshTokenCommand,
   SuperAdminRefreshTokenUseCase,
-} from './super-admin-refresh-token.usecase.js';
+} from './admin-refresh-token.usecase.js';
 import {
   SuperAdminLogoutCommand,
   SuperAdminLogoutUseCase,
-} from './super-admin-logout.usecase.js';
-import { SuperAdminGuard } from '../../../api/guards/super-admin.guard.js';
-import { SuperAdminRefreshTokenGuard } from '../../../api/guards/super-admin-refresh-token.guard.js';
+} from './admin-logout.usecase.js';
+import { SuperAdminGuard } from '../../../api/guards/admin.guard.js';
+import { SuperAdminRefreshTokenGuard } from '../../../api/guards/admin-refresh-token.guard.js';
 
 describe('Admin authentication flow', () => {
   const createHttpContext = (request: Record<string, unknown>) =>
@@ -156,8 +156,8 @@ describe('Admin authentication flow', () => {
       createSuperAdminRefreshToken: jest
         .fn<() => Promise<string>>()
         .mockResolvedValue('new-refresh'),
-      decodeRefreshToken: jest.fn().mockReturnValue({
-        userId: 5,
+      decodeAdminRefreshToken: jest.fn().mockReturnValue({
+        adminId: 5,
         sessionId: 'sess-1',
         iat: 1000,
         exp: 2000,
@@ -180,7 +180,7 @@ describe('Admin authentication flow', () => {
       sessionsRepository,
     );
     const payload = {
-      userId: 5,
+      adminId: 5,
       sessionId: 'sess-1',
       iat: 500,
       exp: 1500,
@@ -209,27 +209,27 @@ describe('Admin authentication flow', () => {
       verifySuperAdminAccessToken: jest
         .fn<
           () => Promise<{
-            userId: number;
+            adminId: number;
             iat: number;
             exp: number;
           }>
         >()
         .mockResolvedValue({
-          userId: 3,
+          adminId: 3,
           iat: 1,
           exp: 2,
         }),
       verifySuperAdminRefreshToken: jest
         .fn<
           () => Promise<{
-            userId: number;
+            adminId: number;
             sessionId: string;
             iat: number;
             exp: number;
           }>
         >()
         .mockResolvedValue({
-          userId: 3,
+          adminId: 3,
           sessionId: 'sess-3',
           iat: 10,
           exp: 20,
@@ -257,20 +257,20 @@ describe('Admin authentication flow', () => {
       accessGuard.canActivate(createHttpContext(accessReq)),
     ).resolves.toBe(true);
     expect(accessReq.superAdmin).toEqual({
-      userId: 3,
+      adminId: 3,
       iat: 1,
       exp: 2,
     });
 
     const sessionsRepository = {
       findActiveById: jest
-        .fn<() => Promise<{ adminUserId: number; expiresAt: Date } | null>>()
+        .fn<() => Promise<{ adminadminId: number; expiresAt: Date } | null>>()
         .mockResolvedValueOnce({
-          adminUserId: 3,
+          adminadminId: 3,
           expiresAt: new Date(999 * 1000),
         })
         .mockResolvedValueOnce({
-          adminUserId: 3,
+          adminadminId: 3,
           expiresAt: new Date(20 * 1000),
         }),
     } as unknown as SuperAdminSessionsRepository;

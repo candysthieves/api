@@ -10,7 +10,7 @@ import { GetAllPostsViewType } from '../view-types/posts/get-posts-view.type.js'
 import { GetUserPostsViewType } from '../view-types/posts/get-user-posts-view.type.js';
 import { UserViewerStatus } from '../../../../core/enums/user-viewer-status.enum.js';
 import { Post } from '../../../../generated/prisma/client.js';
-import { PostModel } from '../models/post.model.js';
+import { PostModel } from '../../../admin/api/models/post.model.js';
 
 export class PostsMapper {
   static toAuthorView(author: PostAuthor): PostAuthorViewType {

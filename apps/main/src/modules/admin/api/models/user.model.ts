@@ -1,6 +1,6 @@
 import { ObjectType, Field, ID, Int } from '@nestjs/graphql';
 import { PostModel } from './post.model.js';
-import { UserPaymentModel } from './user-payment.model.js';
+import { UserPaymentModel } from '../../../user-accounts/api/models/user-payment.model.js';
 
 @ObjectType('User')
 export class UserModel {

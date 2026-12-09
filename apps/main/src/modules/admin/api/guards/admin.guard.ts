@@ -3,8 +3,8 @@ import { JwtAdapter } from '../../../../core/adapters/jwt.adapter.js';
 import { DomainExceptions } from '../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../core/exceptions/domain-exception-code.js';
 import { RequestWithSuperAdmin } from '../../../../core/types/request-with-user.type.js';
-import { JwtAccessPayload } from '../../../../core/types/jwt-payload.type.js';
-import { SuperAdminsRepository } from '../../infrastructure/repositories/super-admin-repositories/super-admins.repository.js';
+import { JwtAdminAccessPayload } from '../../../../core/types/jwt-payload.type.js';
+import { SuperAdminsRepository } from '../../infrastructure/repositories/admin-repositories/admins.repository.js';
 
 @Injectable()
 export class SuperAdminGuard implements CanActivate {
@@ -27,10 +27,10 @@ export class SuperAdminGuard implements CanActivate {
     }
 
     const [, accessToken] = match;
-    const payload: JwtAccessPayload =
+    const payload: JwtAdminAccessPayload =
       await this.jwtAdapter.verifySuperAdminAccessToken(accessToken);
 
-    const Admin = await this.SuperAdminsRepository.findById(payload.userId);
+    const Admin = await this.SuperAdminsRepository.findById(payload.adminId);
     if (!Admin) {
       DomainExceptions.unauthorized(
         ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,

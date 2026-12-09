@@ -1,7 +1,7 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { SuperAdminsRepository } from '../../../infrastructure/repositories/super-admin-repositories/super-admins.repository.js';
-import { AuthMapper } from '../../../api/mappers/auth.mapper.js';
-import { SuperAdminProfileViewType } from '../../../api/view-types/auth/profile-view.type.js';
+import { SuperAdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
+import { AuthMapper } from '../../../../user-accounts/api/mappers/auth.mapper.js';
+import { SuperAdminProfileViewType } from '../../../../user-accounts/api/view-types/auth/profile-view.type.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 

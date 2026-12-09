@@ -1,10 +1,10 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { JwtAdapter } from '../../../../core/adapters/jwt.adapter.js';
-import { JwtRefreshPayload } from '../../../../core/types/jwt-payload.type.js';
+import { JwtAdminRefreshPayload } from '../../../../core/types/jwt-payload.type.js';
 import { RequestWithSuperAdmin } from '../../../../core/types/request-with-user.type.js';
 import { DomainExceptions } from '../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../core/exceptions/domain-exception-code.js';
-import { SuperAdminSessionsRepository } from '../../infrastructure/repositories/super-admin-repositories/super-admin-sessions.repository.js';
+import { SuperAdminSessionsRepository } from '../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
 
 @Injectable()
 export class SuperAdminRefreshTokenGuard implements CanActivate {
@@ -26,7 +26,7 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
       );
     }
 
-    const payload: JwtRefreshPayload =
+    const payload: JwtAdminRefreshPayload =
       await this.jwtAdapter.verifySuperAdminRefreshToken(token);
 
     const session = await this.sessionsRepository.findActiveById(
@@ -40,7 +40,7 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
       );
     }
 
-    if (session.adminUserId !== payload.userId) {
+    if (session.adminUserId !== payload.adminId) {
       DomainExceptions.unauthorized(
         ErrorStatus.SESSION_USER_MISMATCH,
         'session',
@@ -57,7 +57,7 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
     }
 
     req.superAdmin = {
-      userId: payload.userId,
+      adminId: payload.adminId,
       sessionId: payload.sessionId,
       iat: payload.iat,
       exp: payload.exp,

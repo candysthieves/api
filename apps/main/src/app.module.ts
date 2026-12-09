@@ -13,6 +13,7 @@ import { PrismaModule } from './infrastructure/prisma/prisma.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { AdminModule } from './modules/admin/admin.module.js';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     UserAccountsModule,
     PaymentsModule,
     NotificationsModule,
+    AdminModule,
   ],
   controllers:
     process.env.NODE_ENV === 'testing'

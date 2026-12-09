@@ -1,11 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { AccessAndRefreshTokensType } from '../../../../../core/types/access-and-refresh-tokens.type.js';
-import { SuperAdminLoginDto } from '../../../api/dto/auth/super-admin-login.dto.js';
+import { SuperAdminLoginDto } from '../../../api/dto/auth/admin-login.dto.js';
 import { HashAdapter } from '../../../../../core/adapters/hash.adapter.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
-import { SuperAdminsRepository } from '../../../infrastructure/repositories/super-admin-repositories/super-admins.repository.js';
-import { SuperAdminAuthSessionService } from '../../services/super-admin-auth-session.service.js';
+import { SuperAdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
+import { SuperAdminAuthSessionService } from '../../services/admin-auth-session.service.js';
 
 export class SuperAdminLoginCommand {
   constructor(

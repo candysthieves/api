@@ -1,9 +1,9 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { JwtRefreshPayload } from '../../../../../core/types/jwt-payload.type.js';
-import { SuperAdminSessionsRepository } from '../../../infrastructure/repositories/super-admin-repositories/super-admin-sessions.repository.js';
+import { JwtAdminRefreshPayload } from '../../../../../core/types/jwt-payload.type.js';
+import { SuperAdminSessionsRepository } from '../../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
 
 export class SuperAdminLogoutCommand {
-  constructor(public readonly payload: JwtRefreshPayload) {}
+  constructor(public readonly payload: JwtAdminRefreshPayload) {}
 }
 
 @CommandHandler(SuperAdminLogoutCommand)
@@ -16,6 +16,6 @@ export class SuperAdminLogoutUseCase implements ICommandHandler<
   ) {}
 
   async execute({ payload }: SuperAdminLogoutCommand): Promise<void> {
-    await this.sessionsRepository.deleteById(payload.sessionId, payload.userId);
+    await this.sessionsRepository.deleteById(payload.sessionId, payload.adminId);
   }
 }

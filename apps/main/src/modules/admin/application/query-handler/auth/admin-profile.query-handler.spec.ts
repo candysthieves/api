@@ -7,19 +7,19 @@ import { jest } from '@jest/globals';
 import { ExecutionContext } from '@nestjs/common';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { JwtAdapter } from '../../../../../core/adapters/jwt.adapter.js';
-import { SuperAdminGuard } from '../../../api/guards/super-admin.guard.js';
-import { SuperAdminsRepository } from '../../../infrastructure/repositories/super-admin-repositories/super-admins.repository.js';
+import { SuperAdminGuard } from '../../../api/guards/admin.guard.js';
+import { SuperAdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
 import {
   SuperAdminProfileQuery,
   SuperAdminProfileQueryHandler,
-} from './super-admin-profile.query-handler.js';
+} from './admin-profile.query-handler.js';
 
 describe('GET /super-admin/auth/me', () => {
   it('SuperAdminGuard verifies admin access token and attaches request.superAdmin', async () => {
     const verifySuperAdminAccessToken = jest
       .fn<() => Promise<unknown>>()
       .mockResolvedValueOnce({
-        userId: 3,
+        adminId: 3,
         iat: 1,
         exp: 2,
       });
@@ -48,7 +48,7 @@ describe('GET /super-admin/auth/me', () => {
     expect(verifySuperAdminAccessToken).toHaveBeenCalledWith('admin-token');
     expect(findById).toHaveBeenCalledWith(3);
     expect(adminReq.superAdmin).toEqual({
-      userId: 3,
+      adminId: 3,
       iat: 1,
       exp: 2,
     });
