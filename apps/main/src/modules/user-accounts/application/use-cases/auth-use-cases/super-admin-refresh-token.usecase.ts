@@ -23,12 +23,15 @@ export class SuperAdminRefreshTokenUseCase implements ICommandHandler<
   async execute({
     payload,
   }: SuperAdminRefreshTokenCommand): Promise<AccessAndRefreshTokensType> {
+    const permissions = payload.permissions ?? [];
     const accessToken = await this.jwtAdapter.createSuperAdminAccessToken(
       payload.userId,
+      permissions,
     );
     const refreshToken = await this.jwtAdapter.createSuperAdminRefreshToken(
       payload.userId,
       payload.sessionId,
+      permissions,
     );
     const refreshPayload = this.jwtAdapter.decodeRefreshToken(refreshToken);
     const wasUpdated = await this.sessionsRepository.updateTokenDates(

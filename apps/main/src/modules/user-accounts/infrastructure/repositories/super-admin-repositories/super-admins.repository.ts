@@ -1,27 +1,48 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service.js';
 import type {
+  AdminUser,
   Prisma,
-  SuperAdmin,
 } from '../../../../../generated/prisma/client.js';
+
+export type AdminUserWithPermissions = AdminUser & {
+  permissions: { permission: { code: string } }[];
+};
 
 @Injectable()
 export class SuperAdminsRepository {
-  private readonly prismaSuperAdmin: PrismaService['superAdmin'];
+  private readonly prismaAdminUser: PrismaService['adminUser'];
 
   constructor(private readonly prisma: PrismaService) {
-    this.prismaSuperAdmin = prisma.superAdmin;
+    this.prismaAdminUser = prisma.adminUser;
   }
 
-  async findByEmail(email: string): Promise<SuperAdmin | null> {
-    return this.prismaSuperAdmin.findUnique({ where: { email } });
+  async findByEmail(email: string): Promise<AdminUser | null> {
+    return this.prismaAdminUser.findUnique({ where: { email } });
   }
 
-  async findById(id: number): Promise<SuperAdmin | null> {
-    return this.prismaSuperAdmin.findUnique({ where: { id } });
+  async findByEmailWithPermissions(
+    email: string,
+  ): Promise<AdminUserWithPermissions | null> {
+    return this.prismaAdminUser.findUnique({
+      where: { email },
+      include: {
+        permissions: {
+          include: {
+            permission: {
+              select: { code: true },
+            },
+          },
+        },
+      },
+    });
   }
 
-  async create(data: Prisma.SuperAdminCreateInput): Promise<SuperAdmin> {
-    return this.prismaSuperAdmin.create({ data });
+  async findById(id: number): Promise<AdminUser | null> {
+    return this.prismaAdminUser.findUnique({ where: { id } });
+  }
+
+  async create(data: Prisma.AdminUserCreateInput): Promise<AdminUser> {
+    return this.prismaAdminUser.create({ data });
   }
 }

@@ -40,7 +40,7 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
       );
     }
 
-    if (session.superAdminId !== payload.userId) {
+    if (session.adminUserId !== payload.userId) {
       DomainExceptions.unauthorized(
         ErrorStatus.SESSION_USER_MISMATCH,
         'session',

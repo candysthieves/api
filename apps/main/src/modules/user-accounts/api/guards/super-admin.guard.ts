@@ -10,7 +10,7 @@ import { SuperAdminsRepository } from '../../infrastructure/repositories/super-a
 export class SuperAdminGuard implements CanActivate {
   constructor(
     private readonly jwtAdapter: JwtAdapter,
-    private readonly superAdminsRepository: SuperAdminsRepository,
+    private readonly SuperAdminsRepository: SuperAdminsRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -30,13 +30,11 @@ export class SuperAdminGuard implements CanActivate {
     const payload: JwtAccessPayload =
       await this.jwtAdapter.verifySuperAdminAccessToken(accessToken);
 
-    const superAdmin = await this.superAdminsRepository.findById(
-      payload.userId,
-    );
-    if (!superAdmin) {
+    const Admin = await this.SuperAdminsRepository.findById(payload.userId);
+    if (!Admin) {
       DomainExceptions.unauthorized(
         ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
-        'superAdmin',
+        'Admin',
         'Super admin not found',
       );
     }

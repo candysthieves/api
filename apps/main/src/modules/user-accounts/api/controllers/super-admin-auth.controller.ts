@@ -22,11 +22,11 @@ import {
 import {
   ApiSuperAdminLogin,
   ApiSuperAdminLogout,
-  ApiSuperAdminMe,
+  ApiAdminMe,
   ApiSuperAdminRefreshToken,
 } from '../../../../core/swagger/auth-dto/super-admin-auth.swagger.js';
 import { SuperAdminLoginDto } from '../dto/auth/super-admin-login.dto.js';
-import { SuperAdmin } from '../decorators/super-admin.decorator.js';
+import { Admin } from '../decorators/super-admin.decorator.js';
 import { SuperAdminGuard } from '../guards/super-admin.guard.js';
 import { SuperAdminRefreshTokenGuard } from '../guards/super-admin-refresh-token.guard.js';
 import { SuperAdminProfileViewType } from '../view-types/auth/profile-view.type.js';
@@ -75,12 +75,12 @@ export class SuperAdminAuthController {
   @HttpCode(HttpStatus.OK)
   async refreshToken(
     @Res({ passthrough: true }) res: Response,
-    @SuperAdmin() superAdmin: JwtRefreshPayload,
+    @Admin() Admin: JwtRefreshPayload,
   ): Promise<AccessTokenType> {
     const { accessToken, refreshToken } = await this.commandBus.execute<
       SuperAdminRefreshTokenCommand,
       AccessAndRefreshTokensType
-    >(new SuperAdminRefreshTokenCommand(superAdmin));
+    >(new SuperAdminRefreshTokenCommand(Admin));
     this.cookieAdapter.setRefreshCookie(res, refreshToken);
 
     return { accessToken };
@@ -92,10 +92,10 @@ export class SuperAdminAuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
     @Res({ passthrough: true }) res: Response,
-    @SuperAdmin() superAdmin: JwtRefreshPayload,
+    @Admin() Admin: JwtRefreshPayload,
   ): Promise<void> {
     await this.commandBus.execute<SuperAdminLogoutCommand, void>(
-      new SuperAdminLogoutCommand(superAdmin),
+      new SuperAdminLogoutCommand(Admin),
     );
 
     this.cookieAdapter.clearRefreshCookie(res);
@@ -103,13 +103,13 @@ export class SuperAdminAuthController {
 
   @Get('me')
   @UseGuards(SuperAdminGuard)
-  @ApiSuperAdminMe()
+  @ApiAdminMe()
   async me(
-    @SuperAdmin() superAdmin: JwtAccessPayload,
+    @Admin() Admin: JwtAccessPayload,
   ): Promise<SuperAdminProfileViewType> {
     return this.queryBus.execute<
       SuperAdminProfileQuery,
       SuperAdminProfileViewType
-    >(new SuperAdminProfileQuery(superAdmin.userId));
+    >(new SuperAdminProfileQuery(Admin.userId));
   }
 }

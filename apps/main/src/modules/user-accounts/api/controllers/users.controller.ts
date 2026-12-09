@@ -35,7 +35,9 @@ import { UpdateMyAvatarCommand } from '../../application/use-cases/users-use-cas
 import { OptionalAccessTokenGuard } from '../guards/optional-access-token.guard.js';
 import { DeleteMyAvatarCommand } from '../../application/use-cases/users-use-cases/delete-my-avatar.usecase.js';
 import { ApiDeleteMyAvatar } from '../../../../core/swagger/user-dto/delete-my-avatar.swagger.js';
-import { AdminGuard } from '../guards/admin.guard.js';
+import { SuperAdminGuard } from '../guards/super-admin.guard.js';
+import { PermissionsGuard } from '../guards/permissions.guard.js';
+import { RequirePermissions } from '../decorators/require-permissions.decorator.js';
 import { PositiveIntPipe } from '../pipes/positive-int.pipe.js';
 import { DeleteUserCommand } from '../../application/use-cases/users-use-cases/delete-user.usecase.js';
 import { DeleteAllUsersCommand } from '../../application/use-cases/users-use-cases/delete-all-users.usecase.js';
@@ -117,28 +119,6 @@ export class UsersController {
   async deleteMyAvatar(@User() user: JwtAccessPayload): Promise<void> {
     await this.commandBus.execute<DeleteMyAvatarCommand, void>(
       new DeleteMyAvatarCommand(user.userId),
-    );
-  }
-
-  @Delete(':userId')
-  @UseGuards(AdminGuard)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiDeleteUser()
-  async deleteUser(
-    @Param('userId', PositiveIntPipe) userId: number,
-  ): Promise<void> {
-    await this.commandBus.execute<DeleteUserCommand, void>(
-      new DeleteUserCommand(userId),
-    );
-  }
-
-  @Delete()
-  @UseGuards(AdminGuard)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiDeleteAllUsers()
-  async deleteAllUsers(): Promise<void> {
-    await this.commandBus.execute<DeleteAllUsersCommand, void>(
-      new DeleteAllUsersCommand(),
     );
   }
 }

@@ -1,7 +1,7 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { RequestWithSuperAdmin } from '../../../../core/types/request-with-user.type.js';
 
-export const SuperAdmin = createParamDecorator(
+export const Admin = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext) => {
     const request = ctx.switchToHttp().getRequest<RequestWithSuperAdmin>();
 

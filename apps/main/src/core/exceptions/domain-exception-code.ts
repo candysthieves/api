@@ -1,4 +1,4 @@
-﻿export enum DomainExceptionCode {
+export enum DomainExceptionCode {
   // Common
   NotFound = 1,
   BadRequest = 2,

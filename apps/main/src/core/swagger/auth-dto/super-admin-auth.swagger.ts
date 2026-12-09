@@ -62,7 +62,7 @@ export function ApiSuperAdminLogout() {
   );
 }
 
-export function ApiSuperAdminMe() {
+export function ApiAdminMe() {
   return applyDecorators(
     ApiBearerAuth('accessToken'),
     ApiOperation({ summary: 'Get current super admin profile' }),

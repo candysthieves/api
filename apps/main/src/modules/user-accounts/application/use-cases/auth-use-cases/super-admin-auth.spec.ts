@@ -29,7 +29,7 @@ import {
 import { SuperAdminGuard } from '../../../api/guards/super-admin.guard.js';
 import { SuperAdminRefreshTokenGuard } from '../../../api/guards/super-admin-refresh-token.guard.js';
 
-describe('SuperAdmin authentication flow', () => {
+describe('Admin authentication flow', () => {
   const createHttpContext = (request: Record<string, unknown>) =>
     ({
       switchToHttp: () => ({
@@ -37,22 +37,28 @@ describe('SuperAdmin authentication flow', () => {
       }),
     }) as unknown as ExecutionContext;
 
-  it('rejects login when super-admin email is not found or password is wrong', async () => {
+  it('rejects login when admin email is not found or password is wrong', async () => {
     const hashAdapter = {
       compare: jest.fn<() => Promise<boolean>>().mockResolvedValue(false),
     } as unknown as HashAdapter;
-    const findByEmail = jest
+    const findByEmailWithPermissions = jest
       .fn<
-        () => Promise<{ id: number; email: string; password: string } | null>
+        () => Promise<{
+          id: number;
+          email: string;
+          password: string;
+          permissions: { permission: { code: string } }[];
+        } | null>
       >()
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({
         id: 1,
         email: 'sa@example.com',
         password: 'hashed-password',
+        permissions: [{ permission: { code: 'X' } }],
       });
-    const superAdminsRepository = {
-      findByEmail,
+    const SuperAdminsRepository = {
+      findByEmailWithPermissions,
     } as unknown as SuperAdminsRepository;
     const createSessionAndTokens = jest.fn();
     const sessionService = {
@@ -61,7 +67,7 @@ describe('SuperAdmin authentication flow', () => {
 
     const useCase = new SuperAdminLoginUseCase(
       hashAdapter,
-      superAdminsRepository,
+      SuperAdminsRepository,
       sessionService,
     );
 
@@ -91,17 +97,25 @@ describe('SuperAdmin authentication flow', () => {
     expect(createSessionAndTokens).not.toHaveBeenCalled();
   });
 
-  it('creates session and returns tokens on valid super-admin login', async () => {
+  it('creates session and returns tokens on valid admin login', async () => {
     const hashAdapter = {
       compare: jest.fn<() => Promise<boolean>>().mockResolvedValue(true),
     } as unknown as HashAdapter;
-    const superAdminsRepository = {
-      findByEmail: jest
-        .fn<() => Promise<{ id: number; email: string; password: string }>>()
+    const SuperAdminsRepository = {
+      findByEmailWithPermissions: jest
+        .fn<
+          () => Promise<{
+            id: number;
+            email: string;
+            password: string;
+            permissions: { permission: { code: string } }[];
+          }>
+        >()
         .mockResolvedValue({
           id: 5,
           email: 'sa@example.com',
           password: 'hashed-password',
+          permissions: [{ permission: { code: 'X' } }],
         }),
     } as unknown as SuperAdminsRepository;
     const createSessionAndTokens = jest
@@ -113,7 +127,7 @@ describe('SuperAdmin authentication flow', () => {
 
     const useCase = new SuperAdminLoginUseCase(
       hashAdapter,
-      superAdminsRepository,
+      SuperAdminsRepository,
       sessionService,
     );
 
@@ -130,10 +144,11 @@ describe('SuperAdmin authentication flow', () => {
       5,
       '127.0.0.1',
       'Mozilla',
+      ['X'],
     );
   });
 
-  it('rotates super-admin tokens and revokes session on logout', async () => {
+  it('rotates admin tokens and revokes session on logout', async () => {
     const jwtAdapter = {
       createSuperAdminAccessToken: jest
         .fn<() => Promise<string>>()
@@ -221,14 +236,14 @@ describe('SuperAdmin authentication flow', () => {
         }),
     } as unknown as JwtAdapter;
 
-    const superAdminsRepository = {
+    const SuperAdminsRepository = {
       findById: jest
         .fn<() => Promise<{ id: number } | null>>()
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce({ id: 3 }),
     } as unknown as SuperAdminsRepository;
 
-    const accessGuard = new SuperAdminGuard(jwtAdapter, superAdminsRepository);
+    const accessGuard = new SuperAdminGuard(jwtAdapter, SuperAdminsRepository);
     const accessReq: Record<string, unknown> = {
       headers: { authorization: 'Bearer token-123' },
     };
@@ -249,13 +264,13 @@ describe('SuperAdmin authentication flow', () => {
 
     const sessionsRepository = {
       findActiveById: jest
-        .fn<() => Promise<{ superAdminId: number; expiresAt: Date } | null>>()
+        .fn<() => Promise<{ adminUserId: number; expiresAt: Date } | null>>()
         .mockResolvedValueOnce({
-          superAdminId: 3,
+          adminUserId: 3,
           expiresAt: new Date(999 * 1000),
         })
         .mockResolvedValueOnce({
-          superAdminId: 3,
+          adminUserId: 3,
           expiresAt: new Date(20 * 1000),
         }),
     } as unknown as SuperAdminSessionsRepository;
@@ -276,7 +291,7 @@ describe('SuperAdmin authentication flow', () => {
     ).resolves.toBe(true);
   });
 
-  it('validates SuperAdminLoginDto with default super-admin credentials', () => {
+  it('validates SuperAdminLoginDto with default admin credentials', () => {
     const validDto = plainToInstance(SuperAdminLoginDto, {
       email: 'admin@gmail.com',
       password: 'admin',

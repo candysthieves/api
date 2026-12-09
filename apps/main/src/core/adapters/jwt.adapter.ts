@@ -50,9 +50,12 @@ export class JwtAdapter {
     });
   }
 
-  async createSuperAdminAccessToken(superAdminId: number) {
+  async createSuperAdminAccessToken(
+    AdminId: number,
+    permissions: string[] = [],
+  ) {
     return this.jwtService.signAsync(
-      { userId: String(superAdminId) },
+      { userId: String(AdminId), permissions },
       {
         secret: this.jwt_secret_key,
         expiresIn: this.jwt_expires_in,
@@ -60,11 +63,16 @@ export class JwtAdapter {
     );
   }
 
-  async createSuperAdminRefreshToken(superAdminId: number, sessionId: string) {
+  async createSuperAdminRefreshToken(
+    AdminId: number,
+    sessionId: string,
+    permissions: string[] = [],
+  ) {
     return this.jwtService.signAsync(
       {
-        userId: String(superAdminId),
+        userId: String(AdminId),
         sessionId,
+        permissions,
       },
       {
         secret: this.jwt_secret_refresh_key,

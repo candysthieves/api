@@ -38,9 +38,10 @@ import { DeactivateSessionUseCase } from './application/use-cases/sessions-use-c
 import { DeleteOtherSessionsUsecase } from './application/use-cases/sessions-use-cases/delete-other-sessions-usecase.js';
 import { AuthController } from './api/controllers/auth.controller.js';
 import { SuperAdminAuthController } from './api/controllers/super-admin-auth.controller.js';
+import { SuperAdminUsersController } from './api/controllers/super-admin-users.controller.js';
 import { AccessTokenGuard } from './api/guards/access-token.guard.js';
-import { AdminGuard } from './api/guards/admin.guard.js';
 import { SuperAdminGuard } from './api/guards/super-admin.guard.js';
+import { PermissionsGuard } from './api/guards/permissions.guard.js';
 import { SuperAdminRefreshTokenGuard } from './api/guards/super-admin-refresh-token.guard.js';
 import { OptionalAccessTokenGuard } from './api/guards/optional-access-token.guard.js';
 import { PostController } from './api/controllers/post.controller.js';
@@ -89,6 +90,7 @@ import { SuperAdminSessionsRepository } from './infrastructure/repositories/supe
     UsersController,
     AuthController,
     SuperAdminAuthController,
+    SuperAdminUsersController,
     SessionsController,
     PostController,
     LocationsController,
@@ -130,6 +132,7 @@ import { SuperAdminSessionsRepository } from './infrastructure/repositories/supe
     SuperAdminSessionsRepository,
     SuperAdminAuthSessionService,
     SuperAdminGuard,
+    PermissionsGuard,
     SuperAdminRefreshTokenGuard,
     GetUsersCountQueryHandler,
     GetUserForGraphQLQueryHandler,
@@ -157,7 +160,7 @@ import { SuperAdminSessionsRepository } from './infrastructure/repositories/supe
     GoogleStrategy,
     GithubStrategy,
     AccessTokenGuard,
-    AdminGuard,
+
     OptionalAccessTokenGuard,
     LocationsRepository,
     GetCitiesQueryHandler,

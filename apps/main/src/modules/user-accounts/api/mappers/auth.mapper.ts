@@ -1,4 +1,4 @@
-import { SuperAdmin, User } from '../../../../generated/prisma/client.js';
+import { AdminUser, User } from '../../../../generated/prisma/client.js';
 import {
   SuperAdminProfileViewType,
   UserProfileViewType,
@@ -18,12 +18,12 @@ export class AuthMapper {
   }
 
   static toSuperAdminProfileView(
-    superAdmin: SuperAdmin,
+    Admin: AdminUser,
   ): SuperAdminProfileViewType {
     return {
-      id: String(superAdmin.id),
-      email: superAdmin.email,
-      createdAt: superAdmin.createdAt,
+      id: String(Admin.id),
+      email: Admin.email,
+      createdAt: Admin.createdAt,
     };
   }
 }

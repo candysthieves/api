@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { JwtAdapter } from './jwt.adapter.js';
 
-describe('JwtAdapter (user vs super-admin token isolation)', () => {
+describe('JwtAdapter (user vs admin token isolation)', () => {
   let jwtAdapter: JwtAdapter;
 
   beforeEach(() => {
@@ -32,20 +32,23 @@ describe('JwtAdapter (user vs super-admin token isolation)', () => {
     expect(refreshPayload.sessionId).toBe('session-u');
   });
 
-  it('creates and verifies super-admin access and refresh tokens', async () => {
-    const accessToken = await jwtAdapter.createSuperAdminAccessToken(7);
+  it('creates and verifies admin access and refresh tokens', async () => {
+    const accessToken = await jwtAdapter.createSuperAdminAccessToken(7, ['X']);
     const refreshToken = await jwtAdapter.createSuperAdminRefreshToken(
       7,
       'session-1',
+      ['X'],
     );
 
     const accessPayload =
       await jwtAdapter.verifySuperAdminAccessToken(accessToken);
     expect(accessPayload.userId).toBe(7);
+    expect(accessPayload.permissions).toEqual(['X']);
 
     const refreshPayload =
       await jwtAdapter.verifySuperAdminRefreshToken(refreshToken);
     expect(refreshPayload.userId).toBe(7);
     expect(refreshPayload.sessionId).toBe('session-1');
+    expect(refreshPayload.permissions).toEqual(['X']);
   });
 });

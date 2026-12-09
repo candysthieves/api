@@ -1,25 +1,25 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service.js';
 import type {
+  AdminSession,
   Prisma,
-  SuperAdminSession,
 } from '../../../../../generated/prisma/client.js';
 
 @Injectable()
 export class SuperAdminSessionsRepository {
-  private readonly prismaSession: PrismaService['superAdminSession'];
+  private readonly prismaSession: PrismaService['adminSession'];
 
   constructor(private readonly prisma: PrismaService) {
-    this.prismaSession = prisma.superAdminSession;
+    this.prismaSession = prisma.adminSession;
   }
 
   async create(
-    sessionData: Prisma.SuperAdminSessionCreateInput,
-  ): Promise<SuperAdminSession> {
+    sessionData: Prisma.AdminSessionCreateInput,
+  ): Promise<AdminSession> {
     return this.prismaSession.create({ data: sessionData });
   }
 
-  async findActiveById(sessionId: string): Promise<SuperAdminSession | null> {
+  async findActiveById(sessionId: string): Promise<AdminSession | null> {
     return this.prismaSession.findFirst({
       where: {
         id: sessionId,
@@ -46,9 +46,9 @@ export class SuperAdminSessionsRepository {
     return count === 1;
   }
 
-  async deleteById(sessionId: string, superAdminId: number): Promise<void> {
+  async deleteById(sessionId: string, AdminId: number): Promise<void> {
     await this.prismaSession.updateMany({
-      where: { id: sessionId, superAdminId, deletedAt: null },
+      where: { id: sessionId, adminUserId: AdminId, deletedAt: null },
       data: { deletedAt: new Date() },
     });
   }

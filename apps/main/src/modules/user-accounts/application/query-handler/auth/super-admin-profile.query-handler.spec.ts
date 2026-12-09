@@ -15,7 +15,7 @@ import {
 } from './super-admin-profile.query-handler.js';
 
 describe('GET /super-admin/auth/me', () => {
-  it('SuperAdminGuard verifies super-admin access token and attaches request.superAdmin', async () => {
+  it('SuperAdminGuard verifies admin access token and attaches request.superAdmin', async () => {
     const verifySuperAdminAccessToken = jest
       .fn<() => Promise<unknown>>()
       .mockResolvedValueOnce({
@@ -54,9 +54,9 @@ describe('GET /super-admin/auth/me', () => {
     });
   });
 
-  it('SuperAdminProfileQueryHandler returns super-admin profile and rejects missing account', async () => {
+  it('SuperAdminProfileQueryHandler returns admin profile and rejects missing account', async () => {
     const createdAt = new Date('2026-01-01T00:00:00.000Z');
-    const findSuperAdminById = jest
+    const findAdminById = jest
       .fn<() => Promise<unknown>>()
       .mockResolvedValueOnce({
         id: 3,
@@ -66,12 +66,12 @@ describe('GET /super-admin/auth/me', () => {
       .mockResolvedValueOnce(null);
 
     const handler = new SuperAdminProfileQueryHandler({
-      findById: findSuperAdminById,
+      findById: findAdminById,
     } as unknown as SuperAdminsRepository);
 
     const result = await handler.execute(new SuperAdminProfileQuery(3));
 
-    expect(findSuperAdminById).toHaveBeenCalledWith(3);
+    expect(findAdminById).toHaveBeenCalledWith(3);
     expect(result).toEqual({
       id: '3',
       email: 'sa@example.com',

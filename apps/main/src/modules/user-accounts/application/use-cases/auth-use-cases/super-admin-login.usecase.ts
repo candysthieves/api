@@ -22,8 +22,8 @@ export class SuperAdminLoginUseCase implements ICommandHandler<
 > {
   constructor(
     private readonly hashAdapter: HashAdapter,
-    private readonly superAdminsRepository: SuperAdminsRepository,
-    private readonly superAdminAuthSessionService: SuperAdminAuthSessionService,
+    private readonly SuperAdminsRepository: SuperAdminsRepository,
+    private readonly SuperAdminAuthSessionService: SuperAdminAuthSessionService,
   ) {}
 
   async execute({
@@ -31,9 +31,10 @@ export class SuperAdminLoginUseCase implements ICommandHandler<
     ip,
     userAgent,
   }: SuperAdminLoginCommand): Promise<AccessAndRefreshTokensType> {
-    const superAdmin = await this.superAdminsRepository.findByEmail(dto.email);
+    const Admin =
+      await this.SuperAdminsRepository.findByEmailWithPermissions(dto.email);
 
-    if (!superAdmin) {
+    if (!Admin) {
       DomainExceptions.unauthorized(
         ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
         'credentials',
@@ -43,7 +44,7 @@ export class SuperAdminLoginUseCase implements ICommandHandler<
 
     const isPasswordCorrect = await this.hashAdapter.compare(
       dto.password,
-      superAdmin.password,
+      Admin.password,
     );
 
     if (!isPasswordCorrect) {
@@ -54,10 +55,13 @@ export class SuperAdminLoginUseCase implements ICommandHandler<
       );
     }
 
-    return this.superAdminAuthSessionService.createSessionAndTokens(
-      superAdmin.id,
+    const permissions = Admin.permissions.map((p) => p.permission.code);
+
+    return this.SuperAdminAuthSessionService.createSessionAndTokens(
+      Admin.id,
       ip,
       userAgent,
+      permissions,
     );
   }
 }

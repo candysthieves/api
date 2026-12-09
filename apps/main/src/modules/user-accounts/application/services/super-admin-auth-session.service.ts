@@ -13,24 +13,28 @@ export class SuperAdminAuthSessionService {
   ) {}
 
   async createSessionAndTokens(
-    superAdminId: number,
+    AdminId: number,
     ip: string,
     userAgent: string,
+    permissions: string[] = [],
   ): Promise<AccessAndRefreshTokensType> {
     const now = new Date();
     const session = await this.sessionsRepository.create({
-      superAdmin: { connect: { id: superAdminId } },
+      adminUser: { connect: { id: AdminId } },
       deviceName: userAgent,
       ip,
       issuedAt: now,
       expiresAt: new Date(now.getTime() + this.config.refreshTokenMaxAge),
     });
 
-    const accessToken =
-      await this.jwtAdapter.createSuperAdminAccessToken(superAdminId);
+    const accessToken = await this.jwtAdapter.createSuperAdminAccessToken(
+      AdminId,
+      permissions,
+    );
     const refreshToken = await this.jwtAdapter.createSuperAdminRefreshToken(
-      superAdminId,
+      AdminId,
       session.id,
+      permissions,
     );
     const refreshPayload = this.jwtAdapter.decodeRefreshToken(refreshToken);
 

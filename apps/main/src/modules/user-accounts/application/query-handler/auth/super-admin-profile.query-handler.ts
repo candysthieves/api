@@ -6,7 +6,7 @@ import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptio
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 
 export class SuperAdminProfileQuery {
-  constructor(public readonly superAdminId: number) {}
+  constructor(public readonly AdminId: number) {}
 }
 
 @QueryHandler(SuperAdminProfileQuery)
@@ -14,20 +14,20 @@ export class SuperAdminProfileQueryHandler implements IQueryHandler<
   SuperAdminProfileQuery,
   SuperAdminProfileViewType
 > {
-  constructor(private readonly superAdminsRepository: SuperAdminsRepository) {}
+  constructor(private readonly SuperAdminsRepository: SuperAdminsRepository) {}
 
   async execute({
-    superAdminId,
+    AdminId,
   }: SuperAdminProfileQuery): Promise<SuperAdminProfileViewType> {
-    const superAdmin = await this.superAdminsRepository.findById(superAdminId);
-    if (!superAdmin) {
+    const Admin = await this.SuperAdminsRepository.findById(AdminId);
+    if (!Admin) {
       DomainExceptions.unauthorized(
         ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
-        'superAdmin',
+        'Admin',
         'Super admin not found',
       );
     }
 
-    return AuthMapper.toSuperAdminProfileView(superAdmin);
+    return AuthMapper.toSuperAdminProfileView(Admin);
   }
 }
