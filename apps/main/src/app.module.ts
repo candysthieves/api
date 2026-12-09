@@ -26,6 +26,7 @@ import { AdminModule } from './modules/admin/admin.module.js';
       sortSchema: true,
       playground: true,
       path: '/graphql',
+      fieldResolverEnhancers: ['guards'],
       context: ({ req, res }: { req: any; res: any }) => ({ req, res }),
     }),
     CoreModule,

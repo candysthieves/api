@@ -8,7 +8,7 @@ export type UserProfileViewType = {
   subscription_type: 'Personal' | 'Business';
 };
 
-export type SuperAdminProfileViewType = {
+export type AdminProfileViewType = {
   id: string;
   email: string;
   createdAt: Date;

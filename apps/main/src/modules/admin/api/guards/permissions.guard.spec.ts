@@ -10,7 +10,7 @@ describe('PermissionsGuard', () => {
       getClass: () => ({}),
       switchToHttp: () => ({
         getRequest: () => ({
-          superAdmin: permissions ? { userId: 1, permissions } : undefined,
+          admin: permissions ? { userId: 1, permissions } : undefined,
         }),
       }),
     }) as unknown as ExecutionContext;
@@ -56,8 +56,6 @@ describe('PermissionsGuard', () => {
     } as unknown as Reflector;
     const guard = new PermissionsGuard(reflector);
 
-    expect(() =>
-      guard.canActivate(createContext(['users:read'])),
-    ).toThrow();
+    expect(() => guard.canActivate(createContext(['users:read']))).toThrow();
   });
 });

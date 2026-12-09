@@ -7,15 +7,15 @@ import { jest } from '@jest/globals';
 import { ExecutionContext } from '@nestjs/common';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { JwtAdapter } from '../../../../../core/adapters/jwt.adapter.js';
-import { SuperAdminGuard } from '../../../api/guards/admin.guard.js';
-import { SuperAdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
+import { AdminGuard } from '../../../api/guards/admin.guard.js';
+import { AdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
 import {
-  SuperAdminProfileQuery,
-  SuperAdminProfileQueryHandler,
+  AdminProfileQuery,
+  AdminProfileQueryHandler,
 } from './admin-profile.query-handler.js';
 
-describe('GET /super-admin/auth/me', () => {
-  it('SuperAdminGuard verifies admin access token and attaches request.superAdmin', async () => {
+describe('GET /admin/auth/me', () => {
+  it('AdminGuard verifies admin access token and attaches request.admin', async () => {
     const verifyAccessToken = jest
       .fn<() => Promise<unknown>>()
       .mockResolvedValueOnce({
@@ -27,9 +27,9 @@ describe('GET /super-admin/auth/me', () => {
       .fn<() => Promise<unknown>>()
       .mockResolvedValueOnce({ id: 3, email: 'sa@example.com' });
 
-    const guard = new SuperAdminGuard(
+    const guard = new AdminGuard(
       { verifyAccessToken } as unknown as JwtAdapter,
-      { findById } as unknown as SuperAdminsRepository,
+      { findById } as unknown as AdminsRepository,
     );
 
     const makeContext = (request: Record<string, unknown>) =>
@@ -47,14 +47,14 @@ describe('GET /super-admin/auth/me', () => {
     await expect(guard.canActivate(makeContext(adminReq))).resolves.toBe(true);
     expect(verifyAccessToken).toHaveBeenCalledWith('admin-token');
     expect(findById).toHaveBeenCalledWith(3);
-    expect(adminReq.superAdmin).toEqual({
+    expect(adminReq.admin).toEqual({
       userId: 3,
       iat: 1,
       exp: 2,
     });
   });
 
-  it('SuperAdminProfileQueryHandler returns admin profile and rejects missing account', async () => {
+  it('AdminProfileQueryHandler returns admin profile and rejects missing account', async () => {
     const createdAt = new Date('2026-01-01T00:00:00.000Z');
     const findAdminById = jest
       .fn<() => Promise<unknown>>()
@@ -65,11 +65,11 @@ describe('GET /super-admin/auth/me', () => {
       })
       .mockResolvedValueOnce(null);
 
-    const handler = new SuperAdminProfileQueryHandler({
+    const handler = new AdminProfileQueryHandler({
       findById: findAdminById,
-    } as unknown as SuperAdminsRepository);
+    } as unknown as AdminsRepository);
 
-    const result = await handler.execute(new SuperAdminProfileQuery(3));
+    const result = await handler.execute(new AdminProfileQuery(3));
 
     expect(findAdminById).toHaveBeenCalledWith(3);
     expect(result).toEqual({
@@ -79,9 +79,9 @@ describe('GET /super-admin/auth/me', () => {
     });
 
     await expect(
-      handler.execute(new SuperAdminProfileQuery(999)),
+      handler.execute(new AdminProfileQuery(999)),
     ).rejects.toMatchObject({
-      errorCode: ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+      errorCode: ErrorStatus.ADMIN_INVALID_CREDENTIALS,
     });
   });
 });

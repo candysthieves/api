@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { DomainExceptions } from '../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../core/exceptions/domain-exception-code.js';
-import { RequestWithSuperAdmin } from '../../../../core/types/request-with-user.type.js';
+import { getAdminRequest } from '../helpers/get-admin-request.helper.js';
 import { PERMISSIONS_KEY } from '../decorators/require-permissions.decorator.js';
 
 @Injectable()
@@ -19,8 +19,8 @@ export class PermissionsGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest<RequestWithSuperAdmin>();
-    const adminPermissions = request.superAdmin?.permissions ?? [];
+    const request = getAdminRequest(context);
+    const adminPermissions = request.admin?.permissions ?? [];
 
     if (adminPermissions.includes('X')) {
       return true;

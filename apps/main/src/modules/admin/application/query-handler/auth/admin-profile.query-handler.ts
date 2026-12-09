@@ -1,33 +1,31 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { SuperAdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
+import { AdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
 import { AuthMapper } from '../../../../user-accounts/api/mappers/auth.mapper.js';
-import { SuperAdminProfileViewType } from '../../../../user-accounts/api/view-types/auth/profile-view.type.js';
+import { AdminProfileViewType } from '../../../../user-accounts/api/view-types/auth/profile-view.type.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 
-export class SuperAdminProfileQuery {
+export class AdminProfileQuery {
   constructor(public readonly userId: number) {}
 }
 
-@QueryHandler(SuperAdminProfileQuery)
-export class SuperAdminProfileQueryHandler implements IQueryHandler<
-  SuperAdminProfileQuery,
-  SuperAdminProfileViewType
+@QueryHandler(AdminProfileQuery)
+export class AdminProfileQueryHandler implements IQueryHandler<
+  AdminProfileQuery,
+  AdminProfileViewType
 > {
-  constructor(private readonly SuperAdminsRepository: SuperAdminsRepository) {}
+  constructor(private readonly AdminsRepository: AdminsRepository) {}
 
-  async execute({
-    userId,
-  }: SuperAdminProfileQuery): Promise<SuperAdminProfileViewType> {
-    const Admin = await this.SuperAdminsRepository.findById(userId);
+  async execute({ userId }: AdminProfileQuery): Promise<AdminProfileViewType> {
+    const Admin = await this.AdminsRepository.findById(userId);
     if (!Admin) {
       DomainExceptions.unauthorized(
-        ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+        ErrorStatus.ADMIN_INVALID_CREDENTIALS,
         'Admin',
-        'Super admin not found',
+        'Admin not found',
       );
     }
 
-    return AuthMapper.toSuperAdminProfileView(Admin);
+    return AuthMapper.toAdminProfileView(Admin);
   }
 }

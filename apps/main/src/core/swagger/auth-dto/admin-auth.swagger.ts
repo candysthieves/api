@@ -10,9 +10,9 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
-export function ApiSuperAdminLogin() {
+export function ApiAdminLogin() {
   return applyDecorators(
-    ApiOperation({ summary: 'Log in super admin to the system' }),
+    ApiOperation({ summary: 'Log in admin to the system' }),
     ApiOkResponse({
       description: 'Success',
       schema: {
@@ -28,11 +28,11 @@ export function ApiSuperAdminLogin() {
   );
 }
 
-export function ApiSuperAdminRefreshToken() {
+export function ApiAdminRefreshToken() {
   return applyDecorators(
     ApiCookieAuth('refreshToken'),
     ApiOperation({
-      summary: 'Generate new pair of access and refresh tokens for super admin',
+      summary: 'Generate new pair of access and refresh tokens for admin',
     }),
     ApiOkResponse({
       description:
@@ -50,11 +50,11 @@ export function ApiSuperAdminRefreshToken() {
   );
 }
 
-export function ApiSuperAdminLogout() {
+export function ApiAdminLogout() {
   return applyDecorators(
     ApiCookieAuth('refreshToken'),
     ApiOperation({
-      summary: 'Revoke super admin refreshToken session and clear cookie',
+      summary: 'Revoke admin refreshToken session and clear cookie',
     }),
     ApiNoContentResponse({ description: 'No Content' }),
     ApiUnauthorizedResponse({ description: 'Unauthorized' }),
@@ -65,7 +65,7 @@ export function ApiSuperAdminLogout() {
 export function ApiAdminMe() {
   return applyDecorators(
     ApiBearerAuth('accessToken'),
-    ApiOperation({ summary: 'Get current super admin profile' }),
+    ApiOperation({ summary: 'Get current admin profile' }),
     ApiOkResponse({
       description: 'Success',
       schema: {

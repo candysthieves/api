@@ -1,20 +1,20 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { JwtAdapter } from '../../../../core/adapters/jwt.adapter.js';
 import { JwtAdminRefreshPayload } from '../../../../core/types/jwt-payload.type.js';
-import { RequestWithSuperAdmin } from '../../../../core/types/request-with-user.type.js';
+import { RequestWithAdmin } from '../../../../core/types/request-with-user.type.js';
 import { DomainExceptions } from '../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../core/exceptions/domain-exception-code.js';
-import { SuperAdminSessionsRepository } from '../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
+import { AdminSessionsRepository } from '../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
 
 @Injectable()
-export class SuperAdminRefreshTokenGuard implements CanActivate {
+export class AdminRefreshTokenGuard implements CanActivate {
   constructor(
     private readonly jwtAdapter: JwtAdapter,
-    private readonly sessionsRepository: SuperAdminSessionsRepository,
+    private readonly sessionsRepository: AdminSessionsRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const req = context.switchToHttp().getRequest<RequestWithSuperAdmin>();
+    const req = context.switchToHttp().getRequest<RequestWithAdmin>();
     const cookies = req.cookies as { refreshToken?: string };
     const token = cookies?.refreshToken;
 
@@ -44,7 +44,7 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
       DomainExceptions.unauthorized(
         ErrorStatus.SESSION_USER_MISMATCH,
         'session',
-        'Session does not belong to this super admin',
+        'Session does not belong to this admin',
       );
     }
 
@@ -56,7 +56,7 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
       );
     }
 
-    req.superAdmin = {
+    req.admin = {
       userId: payload.userId,
       sessionId: payload.sessionId,
       iat: payload.iat,

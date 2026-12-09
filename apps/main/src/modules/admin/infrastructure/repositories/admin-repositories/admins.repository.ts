@@ -10,7 +10,7 @@ export type AdminUserWithPermissions = AdminUser & {
 };
 
 @Injectable()
-export class SuperAdminsRepository {
+export class AdminsRepository {
   private readonly prismaAdminUser: PrismaService['adminUser'];
 
   constructor(private readonly prisma: PrismaService) {
@@ -40,6 +40,23 @@ export class SuperAdminsRepository {
 
   async findById(id: number): Promise<AdminUser | null> {
     return this.prismaAdminUser.findUnique({ where: { id } });
+  }
+
+  async findByIdWithPermissions(
+    id: number,
+  ): Promise<AdminUserWithPermissions | null> {
+    return this.prismaAdminUser.findUnique({
+      where: { id },
+      include: {
+        permissions: {
+          include: {
+            permission: {
+              select: { code: true },
+            },
+          },
+        },
+      },
+    });
   }
 
   async create(data: Prisma.AdminUserCreateInput): Promise<AdminUser> {

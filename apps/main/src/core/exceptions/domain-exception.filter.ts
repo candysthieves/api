@@ -8,12 +8,23 @@ import {
 import { Request, Response } from 'express';
 import { DomainException } from './domain-exception.js';
 import { DomainExceptionCode } from './domain-exception-code.js';
+import { GqlContextType } from '@nestjs/graphql';
+import { GraphQLError } from 'graphql';
 
 @Catch(DomainException)
 export class DomainExceptionFilter implements ExceptionFilter<DomainException> {
   private readonly logger = new Logger(DomainExceptionFilter.name);
 
-  catch(exception: DomainException, host: ArgumentsHost): void {
+  catch(exception: DomainException, host: ArgumentsHost): void | GraphQLError {
+    if (host.getType<GqlContextType>() === 'graphql') {
+      return new GraphQLError(exception.message, {
+        extensions: {
+          code: exception.errorCode,
+          errorsMessages: exception.errors,
+        },
+      });
+    }
+
     const response: Response = host.switchToHttp().getResponse<Response>();
     const request = host.switchToHttp().getRequest<Request>();
 

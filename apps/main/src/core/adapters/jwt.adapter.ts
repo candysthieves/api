@@ -3,8 +3,6 @@ import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import {
   JwtAccessPayload,
-  JwtAdminAccessPayload,
-  JwtAdminRefreshPayload,
   JwtRefreshPayload,
 } from '../types/jwt-payload.type.js';
 import { DomainExceptions } from '../exceptions/domain-exceptions.js';
@@ -52,10 +50,7 @@ export class JwtAdapter {
     });
   }
 
-  async createSuperAdminAccessToken(
-    AdminId: number,
-    permissions: string[] = [],
-  ) {
+  async createAdminAccessToken(AdminId: number, permissions: string[] = []) {
     return this.jwtService.signAsync(
       { userId: String(AdminId), permissions },
       {
@@ -65,7 +60,7 @@ export class JwtAdapter {
     );
   }
 
-  async createSuperAdminRefreshToken(
+  async createAdminRefreshToken(
     AdminId: number,
     sessionId: string,
     permissions: string[] = [],
@@ -87,59 +82,13 @@ export class JwtAdapter {
     return this.verifyAccessJwt(accessToken);
   }
 
-  async verifySuperAdminAccessToken(
-    accessToken: string,
-  ): Promise<JwtAdminAccessPayload> {
-    try {
-      const payload = await this.jwtService.verifyAsync<JwtAdminAccessPayload>(
-        accessToken,
-        {
-          secret: this.jwt_secret_key,
-        },
-      );
-      return { ...payload, userId: Number(payload.userId) };
-    } catch {
-      DomainExceptions.invalidToken(
-        ErrorStatus.ACCESS_TOKEN_INVALID,
-        'token',
-        'Invalid access token',
-      );
-    }
-  }
-
   decodeRefreshToken(refreshToken: string): JwtRefreshPayload {
     const payload = this.jwtService.decode<JwtRefreshPayload>(refreshToken);
     return { ...payload, userId: Number(payload.userId) };
   }
 
-  decodeAdminRefreshToken(refreshToken: string): JwtAdminRefreshPayload {
-    const payload =
-      this.jwtService.decode<JwtAdminRefreshPayload>(refreshToken);
-    return { ...payload, userId: Number(payload.userId) };
-  }
-
   async verifyRefreshToken(refreshToken: string): Promise<JwtRefreshPayload> {
     return this.verifyRefreshJwt(refreshToken);
-  }
-
-  async verifySuperAdminRefreshToken(
-    refreshToken: string,
-  ): Promise<JwtAdminRefreshPayload> {
-    try {
-      const payload = await this.jwtService.verifyAsync<JwtAdminRefreshPayload>(
-        refreshToken,
-        {
-          secret: this.jwt_secret_refresh_key,
-        },
-      );
-      return { ...payload, userId: Number(payload.userId) };
-    } catch {
-      DomainExceptions.invalidToken(
-        ErrorStatus.REFRESH_TOKEN_INVALID,
-        'token',
-        'Invalid refresh token',
-      );
-    }
   }
 
   private async verifyAccessJwt(

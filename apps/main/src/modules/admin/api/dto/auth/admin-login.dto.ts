@@ -1,7 +1,7 @@
-import { IsEmail, IsString, Length } from 'class-validator';
+import { IsEmail, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
-export class SuperAdminLoginDto {
+export class AdminLoginDto {
   @IsEmail(
     {},
     {
@@ -9,19 +9,16 @@ export class SuperAdminLoginDto {
     },
   )
   @ApiProperty({
-    description: 'Super admin email address.',
+    description: 'Admin email address.',
     example: 'admin@gmail.com',
     format: 'email',
   })
   email: string;
 
   @IsString()
-  @Length(5, 100)
   @ApiProperty({
-    description: 'Super admin password.',
+    description: 'Admin password.',
     example: 'admin',
-    minLength: 5,
-    maxLength: 100,
     format: 'password',
   })
   password: string;

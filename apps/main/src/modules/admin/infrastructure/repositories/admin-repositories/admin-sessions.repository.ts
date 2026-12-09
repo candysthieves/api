@@ -6,7 +6,7 @@ import type {
 } from '../../../../../generated/prisma/client.js';
 
 @Injectable()
-export class SuperAdminSessionsRepository {
+export class AdminSessionsRepository {
   private readonly prismaSession: PrismaService['adminSession'];
 
   constructor(private readonly prisma: PrismaService) {

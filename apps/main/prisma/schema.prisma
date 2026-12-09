@@ -59,7 +59,7 @@ model City {
 }
 
 model User {
-  id                        Int       @id @default(autoincrement())
+  id                        Int       @id @default(dbgenerated("nextval('account_id_seq'::regclass)"))
   username                  String    @unique(map: "User_user_name_key") @map("user_name")
   firstName                 String?   @map("first_name")
   lastName                  String?   @map("second_name")
@@ -195,7 +195,7 @@ enum AdminUserStatus {
 }
 
 model AdminUser {
-  id          Int                   @id @default(autoincrement())
+  id          Int                   @id @default(dbgenerated("nextval('account_id_seq'::regclass)"))
   email       String                @unique
   password    String
   status      AdminUserStatus       @default(MODERATOR)

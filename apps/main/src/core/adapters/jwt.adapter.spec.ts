@@ -33,20 +33,18 @@ describe('JwtAdapter (user vs admin token isolation)', () => {
   });
 
   it('creates and verifies admin access and refresh tokens', async () => {
-    const accessToken = await jwtAdapter.createSuperAdminAccessToken(7, ['X']);
-    const refreshToken = await jwtAdapter.createSuperAdminRefreshToken(
+    const accessToken = await jwtAdapter.createAdminAccessToken(7, ['X']);
+    const refreshToken = await jwtAdapter.createAdminRefreshToken(
       7,
       'session-1',
       ['X'],
     );
 
-    const accessPayload =
-      await jwtAdapter.verifyAccessToken(accessToken);
+    const accessPayload = await jwtAdapter.verifyAccessToken(accessToken);
     expect(accessPayload.userId).toBe(7);
     expect(accessPayload.permissions).toEqual(['X']);
 
-    const refreshPayload =
-      await jwtAdapter.verifyRefreshToken(refreshToken);
+    const refreshPayload = await jwtAdapter.verifyRefreshToken(refreshToken);
     expect(refreshPayload.userId).toBe(7);
     expect(refreshPayload.sessionId).toBe('session-1');
     expect(refreshPayload.permissions).toEqual(['X']);

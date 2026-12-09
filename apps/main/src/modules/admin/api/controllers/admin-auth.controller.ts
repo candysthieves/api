@@ -20,24 +20,24 @@ import {
   type JwtAdminRefreshPayload,
 } from '../../../../core/types/jwt-payload.type.js';
 import {
-  ApiSuperAdminLogin,
-  ApiSuperAdminLogout,
+  ApiAdminLogin,
+  ApiAdminLogout,
   ApiAdminMe,
-  ApiSuperAdminRefreshToken,
+  ApiAdminRefreshToken,
 } from '../../../../core/swagger/auth-dto/admin-auth.swagger.js';
-import { SuperAdminLoginDto } from '../dto/auth/admin-login.dto.js';
+import { AdminLoginDto } from '../dto/auth/admin-login.dto.js';
 import { Admin } from '../decorators/admin.decorator.js';
-import { SuperAdminGuard } from '../guards/admin.guard.js';
-import { SuperAdminRefreshTokenGuard } from '../guards/admin-refresh-token.guard.js';
-import { SuperAdminProfileViewType } from '../../../user-accounts/api/view-types/auth/profile-view.type.js';
-import { SuperAdminLoginCommand } from '../../application/use-cases/auth-use-cases/admin-login.usecase.js';
-import { SuperAdminRefreshTokenCommand } from '../../application/use-cases/auth-use-cases/admin-refresh-token.usecase.js';
-import { SuperAdminLogoutCommand } from '../../application/use-cases/auth-use-cases/admin-logout.usecase.js';
-import { SuperAdminProfileQuery } from '../../application/query-handler/auth/admin-profile.query-handler.js';
+import { AdminGuard } from '../guards/admin.guard.js';
+import { AdminRefreshTokenGuard } from '../guards/admin-refresh-token.guard.js';
+import { AdminProfileViewType } from '../../../user-accounts/api/view-types/auth/profile-view.type.js';
+import { AdminLoginCommand } from '../../application/use-cases/auth-use-cases/admin-login.usecase.js';
+import { AdminRefreshTokenCommand } from '../../application/use-cases/auth-use-cases/admin-refresh-token.usecase.js';
+import { AdminLogoutCommand } from '../../application/use-cases/auth-use-cases/admin-logout.usecase.js';
+import { AdminProfileQuery } from '../../application/query-handler/auth/admin-profile.query-handler.js';
 
-@ApiTags('Super Admin Authentication')
-@Controller('super-admin/auth')
-export class SuperAdminAuthController {
+@ApiTags('Admin Authentication')
+@Controller('admin/auth')
+export class AdminAuthController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
@@ -45,18 +45,18 @@ export class SuperAdminAuthController {
   ) {}
 
   @Post('login')
-  @ApiSuperAdminLogin()
+  @ApiAdminLogin()
   @HttpCode(HttpStatus.OK)
   async login(
     @Res({ passthrough: true }) res: Response,
     @Req() req: Request,
-    @Body() loginDto: SuperAdminLoginDto,
+    @Body() loginDto: AdminLoginDto,
   ): Promise<AccessTokenType> {
     const { accessToken, refreshToken } = await this.commandBus.execute<
-      SuperAdminLoginCommand,
+      AdminLoginCommand,
       AccessAndRefreshTokensType
     >(
-      new SuperAdminLoginCommand(
+      new AdminLoginCommand(
         loginDto,
         req.ip ?? '',
         typeof req.headers['user-agent'] === 'string'
@@ -70,46 +70,45 @@ export class SuperAdminAuthController {
   }
 
   @Post('refresh-token')
-  @UseGuards(SuperAdminRefreshTokenGuard)
-  @ApiSuperAdminRefreshToken()
+  @UseGuards(AdminRefreshTokenGuard)
+  @ApiAdminRefreshToken()
   @HttpCode(HttpStatus.OK)
   async refreshToken(
     @Res({ passthrough: true }) res: Response,
     @Admin() Admin: JwtAdminRefreshPayload,
   ): Promise<AccessTokenType> {
     const { accessToken, refreshToken } = await this.commandBus.execute<
-      SuperAdminRefreshTokenCommand,
+      AdminRefreshTokenCommand,
       AccessAndRefreshTokensType
-    >(new SuperAdminRefreshTokenCommand(Admin));
+    >(new AdminRefreshTokenCommand(Admin));
     this.cookieAdapter.setRefreshCookie(res, refreshToken);
 
     return { accessToken };
   }
 
   @Post('logout')
-  @UseGuards(SuperAdminRefreshTokenGuard)
-  @ApiSuperAdminLogout()
+  @UseGuards(AdminRefreshTokenGuard)
+  @ApiAdminLogout()
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
     @Res({ passthrough: true }) res: Response,
     @Admin() Admin: JwtAdminRefreshPayload,
   ): Promise<void> {
-    await this.commandBus.execute<SuperAdminLogoutCommand, void>(
-      new SuperAdminLogoutCommand(Admin),
+    await this.commandBus.execute<AdminLogoutCommand, void>(
+      new AdminLogoutCommand(Admin),
     );
 
     this.cookieAdapter.clearRefreshCookie(res);
   }
 
   @Get('me')
-  @UseGuards(SuperAdminGuard)
+  @UseGuards(AdminGuard)
   @ApiAdminMe()
   async me(
     @Admin() Admin: JwtAdminAccessPayload,
-  ): Promise<SuperAdminProfileViewType> {
-    return this.queryBus.execute<
-      SuperAdminProfileQuery,
-      SuperAdminProfileViewType
-    >(new SuperAdminProfileQuery(Admin.userId));
+  ): Promise<AdminProfileViewType> {
+    return this.queryBus.execute<AdminProfileQuery, AdminProfileViewType>(
+      new AdminProfileQuery(Admin.userId),
+    );
   }
 }

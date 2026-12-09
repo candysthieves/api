@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { JwtAdapter } from '../../../../core/adapters/jwt.adapter.js';
 import { AppConfig } from '../../../../app.config.js';
 import { AccessAndRefreshTokensType } from '../../../../core/types/access-and-refresh-tokens.type.js';
-import { SuperAdminSessionsRepository } from '../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
+import { AdminSessionsRepository } from '../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
 
 @Injectable()
-export class SuperAdminAuthSessionService {
+export class AdminAuthSessionService {
   constructor(
-    private readonly sessionsRepository: SuperAdminSessionsRepository,
+    private readonly sessionsRepository: AdminSessionsRepository,
     private readonly jwtAdapter: JwtAdapter,
     private readonly config: AppConfig,
   ) {}
@@ -27,11 +27,11 @@ export class SuperAdminAuthSessionService {
       expiresAt: new Date(now.getTime() + this.config.refreshTokenMaxAge),
     });
 
-    const accessToken = await this.jwtAdapter.createSuperAdminAccessToken(
+    const accessToken = await this.jwtAdapter.createAdminAccessToken(
       userId,
       permissions,
     );
-    const refreshToken = await this.jwtAdapter.createSuperAdminRefreshToken(
+    const refreshToken = await this.jwtAdapter.createAdminRefreshToken(
       userId,
       session.id,
       permissions,

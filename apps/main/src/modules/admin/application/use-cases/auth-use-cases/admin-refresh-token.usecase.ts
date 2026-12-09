@@ -4,31 +4,46 @@ import { JwtAdapter } from '../../../../../core/adapters/jwt.adapter.js';
 import { AccessAndRefreshTokensType } from '../../../../../core/types/access-and-refresh-tokens.type.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
-import { SuperAdminSessionsRepository } from '../../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
+import { AdminSessionsRepository } from '../../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
+import { AdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
 
-export class SuperAdminRefreshTokenCommand {
+export class AdminRefreshTokenCommand {
   constructor(public readonly payload: JwtAdminRefreshPayload) {}
 }
 
-@CommandHandler(SuperAdminRefreshTokenCommand)
-export class SuperAdminRefreshTokenUseCase implements ICommandHandler<
-  SuperAdminRefreshTokenCommand,
+@CommandHandler(AdminRefreshTokenCommand)
+export class AdminRefreshTokenUseCase implements ICommandHandler<
+  AdminRefreshTokenCommand,
   AccessAndRefreshTokensType
 > {
   constructor(
     private readonly jwtAdapter: JwtAdapter,
-    private readonly sessionsRepository: SuperAdminSessionsRepository,
+    private readonly sessionsRepository: AdminSessionsRepository,
+    private readonly adminsRepository: AdminsRepository,
   ) {}
 
   async execute({
     payload,
-  }: SuperAdminRefreshTokenCommand): Promise<AccessAndRefreshTokensType> {
-    const permissions = payload.permissions ?? [];
-    const accessToken = await this.jwtAdapter.createSuperAdminAccessToken(
+  }: AdminRefreshTokenCommand): Promise<AccessAndRefreshTokensType> {
+    const admin = await this.adminsRepository.findByIdWithPermissions(
+      payload.userId,
+    );
+    if (!admin) {
+      DomainExceptions.unauthorized(
+        ErrorStatus.ADMIN_INVALID_CREDENTIALS,
+        'admin',
+        'Admin not found',
+      );
+    }
+
+    const permissions = admin.permissions.map(
+      ({ permission }) => permission.code,
+    );
+    const accessToken = await this.jwtAdapter.createAdminAccessToken(
       payload.userId,
       permissions,
     );
-    const refreshToken = await this.jwtAdapter.createSuperAdminRefreshToken(
+    const refreshToken = await this.jwtAdapter.createAdminRefreshToken(
       payload.userId,
       payload.sessionId,
       permissions,

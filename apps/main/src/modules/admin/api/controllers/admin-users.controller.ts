@@ -15,19 +15,19 @@ import {
 } from '../../../../core/swagger/user-dto/delete-users.swagger.js';
 import { DeleteAllUsersCommand } from '../../../user-accounts/application/use-cases/users-use-cases/delete-all-users.usecase.js';
 import { DeleteUserCommand } from '../../../user-accounts/application/use-cases/users-use-cases/delete-user.usecase.js';
-import { RequirePermissions } from '../decorators/require-permissions.decorator.js';
+import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { PermissionsGuard } from '../guards/permissions.guard.js';
-import { SuperAdminGuard } from '../guards/admin.guard.js';
+import { AdminGuard } from '../guards/admin.guard.js';
 
 @ApiTags('Admin Users')
 @ApiBearerAuth()
-@UseGuards(SuperAdminGuard, PermissionsGuard)
-@Controller('super-admin/users')
-export class SuperAdminUsersController {
+@UseGuards(AdminGuard, PermissionsGuard)
+@Controller('admin/users')
+export class AdminUsersController {
   constructor(private readonly commandBus: CommandBus) {}
 
   @Delete(':userId')
-  @RequirePermissions('users:delete')
+  @Permissions('users:delete')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiDeleteUser()
   async deleteUser(
@@ -39,7 +39,7 @@ export class SuperAdminUsersController {
   }
 
   @Delete()
-  @RequirePermissions('users:delete')
+  @Permissions('users:delete')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiDeleteAllUsers()
   async deleteAllUsers(): Promise<void> {

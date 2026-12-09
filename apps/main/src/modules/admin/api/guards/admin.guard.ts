@@ -2,19 +2,19 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { JwtAdapter } from '../../../../core/adapters/jwt.adapter.js';
 import { DomainExceptions } from '../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../core/exceptions/domain-exception-code.js';
-import { RequestWithSuperAdmin } from '../../../../core/types/request-with-user.type.js';
+import { getAdminRequest } from '../helpers/get-admin-request.helper.js';
 import { JwtAdminAccessPayload } from '../../../../core/types/jwt-payload.type.js';
-import { SuperAdminsRepository } from '../../infrastructure/repositories/admin-repositories/admins.repository.js';
+import { AdminsRepository } from '../../infrastructure/repositories/admin-repositories/admins.repository.js';
 
 @Injectable()
-export class SuperAdminGuard implements CanActivate {
+export class AdminGuard implements CanActivate {
   constructor(
     private readonly jwtAdapter: JwtAdapter,
-    private readonly SuperAdminsRepository: SuperAdminsRepository,
+    private readonly AdminsRepository: AdminsRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<RequestWithSuperAdmin>();
+    const request = getAdminRequest(context);
     const authHeader: string | undefined = request.headers.authorization;
     const match = authHeader?.match(/^Bearer\s+(\S+)$/i);
 
@@ -30,16 +30,16 @@ export class SuperAdminGuard implements CanActivate {
     const payload: JwtAdminAccessPayload =
       await this.jwtAdapter.verifyAccessToken(accessToken);
 
-    const Admin = await this.SuperAdminsRepository.findById(payload.userId);
+    const Admin = await this.AdminsRepository.findById(payload.userId);
     if (!Admin) {
       DomainExceptions.unauthorized(
-        ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+        ErrorStatus.ADMIN_INVALID_CREDENTIALS,
         'Admin',
-        'Super admin not found',
+        'Admin not found',
       );
     }
 
-    request.superAdmin = { ...payload };
+    request.admin = { ...payload };
     return true;
   }
 }

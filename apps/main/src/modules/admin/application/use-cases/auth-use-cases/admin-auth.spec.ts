@@ -8,26 +8,24 @@ import { ExecutionContext } from '@nestjs/common';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { SuperAdminLoginDto } from '../../../api/dto/auth/admin-login.dto.js';
+import { AdminLoginDto } from '../../../api/dto/auth/admin-login.dto.js';
 import { HashAdapter } from '../../../../../core/adapters/hash.adapter.js';
 import { JwtAdapter } from '../../../../../core/adapters/jwt.adapter.js';
-import { SuperAdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
-import { SuperAdminSessionsRepository } from '../../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
-import { SuperAdminAuthSessionService } from '../../services/admin-auth-session.service.js';
+import { AdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
+import { AdminSessionsRepository } from '../../../infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
+import { AdminAuthSessionService } from '../../services/admin-auth-session.service.js';
+import { AdminLoginCommand, AdminLoginUseCase } from './admin-login.usecase.js';
 import {
-  SuperAdminLoginCommand,
-  SuperAdminLoginUseCase,
-} from './admin-login.usecase.js';
-import {
-  SuperAdminRefreshTokenCommand,
-  SuperAdminRefreshTokenUseCase,
+  AdminRefreshTokenCommand,
+  AdminRefreshTokenUseCase,
 } from './admin-refresh-token.usecase.js';
 import {
-  SuperAdminLogoutCommand,
-  SuperAdminLogoutUseCase,
+  AdminLogoutCommand,
+  AdminLogoutUseCase,
 } from './admin-logout.usecase.js';
-import { SuperAdminGuard } from '../../../api/guards/admin.guard.js';
-import { SuperAdminRefreshTokenGuard } from '../../../api/guards/admin-refresh-token.guard.js';
+import { AdminGuard } from '../../../api/guards/admin.guard.js';
+import { AdminRefreshTokenGuard } from '../../../api/guards/admin-refresh-token.guard.js';
+import type { JwtAdminRefreshPayload } from '../../../../../core/types/jwt-payload.type.js';
 
 describe('Admin authentication flow', () => {
   const createHttpContext = (request: Record<string, unknown>) =>
@@ -57,42 +55,42 @@ describe('Admin authentication flow', () => {
         password: 'hashed-password',
         permissions: [{ permission: { code: 'X' } }],
       });
-    const SuperAdminsRepository = {
+    const AdminsRepository = {
       findByEmailWithPermissions,
-    } as unknown as SuperAdminsRepository;
+    } as unknown as AdminsRepository;
     const createSessionAndTokens = jest.fn();
     const sessionService = {
       createSessionAndTokens,
-    } as unknown as SuperAdminAuthSessionService;
+    } as unknown as AdminAuthSessionService;
 
-    const useCase = new SuperAdminLoginUseCase(
+    const useCase = new AdminLoginUseCase(
       hashAdapter,
-      SuperAdminsRepository,
+      AdminsRepository,
       sessionService,
     );
 
     await expect(
       useCase.execute(
-        new SuperAdminLoginCommand(
+        new AdminLoginCommand(
           { email: 'sa@example.com', password: 'password123' },
           '127.0.0.1',
           'jest',
         ),
       ),
     ).rejects.toMatchObject({
-      errorCode: ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+      errorCode: ErrorStatus.ADMIN_INVALID_CREDENTIALS,
     });
 
     await expect(
       useCase.execute(
-        new SuperAdminLoginCommand(
+        new AdminLoginCommand(
           { email: 'sa@example.com', password: 'wrong' },
           '127.0.0.1',
           'jest',
         ),
       ),
     ).rejects.toMatchObject({
-      errorCode: ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+      errorCode: ErrorStatus.ADMIN_INVALID_CREDENTIALS,
     });
     expect(createSessionAndTokens).not.toHaveBeenCalled();
   });
@@ -101,7 +99,7 @@ describe('Admin authentication flow', () => {
     const hashAdapter = {
       compare: jest.fn<() => Promise<boolean>>().mockResolvedValue(true),
     } as unknown as HashAdapter;
-    const SuperAdminsRepository = {
+    const AdminsRepository = {
       findByEmailWithPermissions: jest
         .fn<
           () => Promise<{
@@ -117,22 +115,22 @@ describe('Admin authentication flow', () => {
           password: 'hashed-password',
           permissions: [{ permission: { code: 'X' } }],
         }),
-    } as unknown as SuperAdminsRepository;
+    } as unknown as AdminsRepository;
     const createSessionAndTokens = jest
       .fn<() => Promise<{ accessToken: string; refreshToken: string }>>()
       .mockResolvedValue({ accessToken: 'acc', refreshToken: 'ref' });
     const sessionService = {
       createSessionAndTokens,
-    } as unknown as SuperAdminAuthSessionService;
+    } as unknown as AdminAuthSessionService;
 
-    const useCase = new SuperAdminLoginUseCase(
+    const useCase = new AdminLoginUseCase(
       hashAdapter,
-      SuperAdminsRepository,
+      AdminsRepository,
       sessionService,
     );
 
     const tokens = await useCase.execute(
-      new SuperAdminLoginCommand(
+      new AdminLoginCommand(
         { email: 'sa@example.com', password: 'password123' },
         '127.0.0.1',
         'Mozilla',
@@ -150,10 +148,10 @@ describe('Admin authentication flow', () => {
 
   it('rotates admin tokens and revokes session on logout', async () => {
     const jwtAdapter = {
-      createSuperAdminAccessToken: jest
+      createAdminAccessToken: jest
         .fn<() => Promise<string>>()
         .mockResolvedValue('new-access'),
-      createSuperAdminRefreshToken: jest
+      createAdminRefreshToken: jest
         .fn<() => Promise<string>>()
         .mockResolvedValue('new-refresh'),
       decodeRefreshToken: jest.fn().mockReturnValue({
@@ -173,11 +171,16 @@ describe('Admin authentication flow', () => {
     const sessionsRepository = {
       updateTokenDates,
       deleteById,
-    } as unknown as SuperAdminSessionsRepository;
+    } as unknown as AdminSessionsRepository;
 
-    const refreshUseCase = new SuperAdminRefreshTokenUseCase(
+    const refreshUseCase = new AdminRefreshTokenUseCase(
       jwtAdapter,
       sessionsRepository,
+      {
+        findByIdWithPermissions: jest
+          .fn<() => Promise<{ permissions: [] }>>()
+          .mockResolvedValue({ permissions: [] }),
+      } as unknown as AdminsRepository,
     );
     const payload = {
       userId: 5,
@@ -187,7 +190,7 @@ describe('Admin authentication flow', () => {
     };
 
     const rotated = await refreshUseCase.execute(
-      new SuperAdminRefreshTokenCommand(payload),
+      new AdminRefreshTokenCommand(payload),
     );
     expect(rotated).toEqual({
       accessToken: 'new-access',
@@ -199,12 +202,124 @@ describe('Admin authentication flow', () => {
       new Date(2000 * 1000),
     );
 
-    const logoutUseCase = new SuperAdminLogoutUseCase(sessionsRepository);
-    await logoutUseCase.execute(new SuperAdminLogoutCommand(payload));
+    const logoutUseCase = new AdminLogoutUseCase(sessionsRepository);
+    await logoutUseCase.execute(new AdminLogoutCommand(payload));
     expect(deleteById).toHaveBeenCalledWith('sess-1', 5);
   });
 
-  it('validates SuperAdminGuard and SuperAdminRefreshTokenGuard invariants', async () => {
+  for (const permissions of [['users:read', 'users:delete'], ['X'], []]) {
+    it(`uses current database permissions for both rotated tokens: ${JSON.stringify(permissions)}`, async () => {
+      const payload: JwtAdminRefreshPayload = {
+        userId: 5,
+        sessionId: 'sess-permissions',
+        iat: 1000,
+        exp: 2000,
+        permissions: ['X', 'stale:permission'],
+      };
+      const createAccessToken = jest
+        .fn<() => Promise<string>>()
+        .mockResolvedValue('new-access');
+      const createRefreshToken = jest
+        .fn<() => Promise<string>>()
+        .mockResolvedValue('new-refresh');
+      const jwtAdapter = {
+        verifyRefreshToken: jest
+          .fn<() => Promise<JwtAdminRefreshPayload>>()
+          .mockResolvedValue(payload),
+        createAdminAccessToken: createAccessToken,
+        createAdminRefreshToken: createRefreshToken,
+        decodeRefreshToken: jest
+          .fn()
+          .mockReturnValue({ ...payload, iat: 1500, exp: 2500 }),
+      } as unknown as JwtAdapter;
+      const sessionsRepository = {
+        findActiveById: jest
+          .fn<() => Promise<{ adminUserId: number; expiresAt: Date }>>()
+          .mockResolvedValue({
+            adminUserId: payload.userId,
+            expiresAt: new Date(payload.exp * 1000),
+          }),
+        updateTokenDates: jest
+          .fn<() => Promise<boolean>>()
+          .mockResolvedValue(true),
+      } as unknown as AdminSessionsRepository;
+      const request: {
+        cookies: { refreshToken: string };
+        admin?: JwtAdminRefreshPayload;
+      } = {
+        cookies: { refreshToken: 'signed-refresh' },
+      };
+      const guard = new AdminRefreshTokenGuard(jwtAdapter, sessionsRepository);
+      await expect(guard.canActivate(createHttpContext(request))).resolves.toBe(
+        true,
+      );
+      expect(request.admin).toBeDefined();
+
+      const useCase = new AdminRefreshTokenUseCase(
+        jwtAdapter,
+        sessionsRepository,
+        {
+          findByIdWithPermissions: jest
+            .fn<
+              () => Promise<{ permissions: { permission: { code: string } }[] }>
+            >()
+            .mockResolvedValue({
+              permissions: permissions.map((code) => ({
+                permission: { code },
+              })),
+            }),
+        } as unknown as AdminsRepository,
+      );
+      await useCase.execute(new AdminRefreshTokenCommand(request.admin!));
+
+      expect(createAccessToken).toHaveBeenCalledWith(
+        payload.userId,
+        permissions,
+      );
+      expect(createRefreshToken).toHaveBeenCalledWith(
+        payload.userId,
+        payload.sessionId,
+        permissions,
+      );
+    });
+  }
+
+  it('rejects refresh for a deleted admin without issuing tokens or extending the session', async () => {
+    const createAccessToken = jest.fn();
+    const createRefreshToken = jest.fn();
+    const updateTokenDates = jest.fn();
+    const useCase = new AdminRefreshTokenUseCase(
+      {
+        createAdminAccessToken: createAccessToken,
+        createAdminRefreshToken: createRefreshToken,
+      } as unknown as JwtAdapter,
+      { updateTokenDates } as unknown as AdminSessionsRepository,
+      {
+        findByIdWithPermissions: jest
+          .fn<() => Promise<null>>()
+          .mockResolvedValue(null),
+      } as unknown as AdminsRepository,
+    );
+
+    await expect(
+      useCase.execute(
+        new AdminRefreshTokenCommand({
+          userId: 5,
+          sessionId: 'deleted-admin-session',
+          iat: 1000,
+          exp: 2000,
+          permissions: ['X'],
+        }),
+      ),
+    ).rejects.toMatchObject({
+      errorCode: ErrorStatus.ADMIN_INVALID_CREDENTIALS,
+    });
+    expect(createAccessToken).not.toHaveBeenCalled();
+    expect(createRefreshToken).not.toHaveBeenCalled();
+    expect(updateTokenDates).not.toHaveBeenCalled();
+  });
+
+  it('validates AdminGuard and AdminRefreshTokenGuard invariants', async () => {
     const jwtAdapter = {
       verifyAccessToken: jest
         .fn<
@@ -236,14 +351,14 @@ describe('Admin authentication flow', () => {
         }),
     } as unknown as JwtAdapter;
 
-    const SuperAdminsRepository = {
+    const AdminsRepository = {
       findById: jest
         .fn<() => Promise<{ id: number } | null>>()
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce({ id: 3 }),
-    } as unknown as SuperAdminsRepository;
+    } as unknown as AdminsRepository;
 
-    const accessGuard = new SuperAdminGuard(jwtAdapter, SuperAdminsRepository);
+    const accessGuard = new AdminGuard(jwtAdapter, AdminsRepository);
     const accessReq: Record<string, unknown> = {
       headers: { authorization: 'Bearer token-123' },
     };
@@ -251,12 +366,12 @@ describe('Admin authentication flow', () => {
     await expect(
       accessGuard.canActivate(createHttpContext(accessReq)),
     ).rejects.toMatchObject({
-      errorCode: ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,
+      errorCode: ErrorStatus.ADMIN_INVALID_CREDENTIALS,
     });
     await expect(
       accessGuard.canActivate(createHttpContext(accessReq)),
     ).resolves.toBe(true);
-    expect(accessReq.superAdmin).toEqual({
+    expect(accessReq.admin).toEqual({
       userId: 3,
       iat: 1,
       exp: 2,
@@ -264,18 +379,18 @@ describe('Admin authentication flow', () => {
 
     const sessionsRepository = {
       findActiveById: jest
-        .fn<() => Promise<{ adminadminId: number; expiresAt: Date } | null>>()
+        .fn<() => Promise<{ adminUserId: number; expiresAt: Date } | null>>()
         .mockResolvedValueOnce({
-          adminadminId: 3,
+          adminUserId: 3,
           expiresAt: new Date(999 * 1000),
         })
         .mockResolvedValueOnce({
-          adminadminId: 3,
+          adminUserId: 3,
           expiresAt: new Date(20 * 1000),
         }),
-    } as unknown as SuperAdminSessionsRepository;
+    } as unknown as AdminSessionsRepository;
 
-    const refreshGuard = new SuperAdminRefreshTokenGuard(
+    const refreshGuard = new AdminRefreshTokenGuard(
       jwtAdapter,
       sessionsRepository,
     );
@@ -291,14 +406,14 @@ describe('Admin authentication flow', () => {
     ).resolves.toBe(true);
   });
 
-  it('validates SuperAdminLoginDto with default admin credentials', () => {
-    const validDto = plainToInstance(SuperAdminLoginDto, {
+  it('validates AdminLoginDto with default admin credentials', () => {
+    const validDto = plainToInstance(AdminLoginDto, {
       email: 'admin@gmail.com',
       password: 'admin',
     });
     expect(validateSync(validDto)).toHaveLength(0);
 
-    const shortPasswordDto = plainToInstance(SuperAdminLoginDto, {
+    const shortPasswordDto = plainToInstance(AdminLoginDto, {
       email: 'admin@gmail.com',
       password: '1234',
     });

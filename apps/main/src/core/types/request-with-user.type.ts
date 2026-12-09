@@ -1,6 +1,5 @@
 import { Request } from 'express';
 import {
-  JwtAccessPayload,
   JwtAdminAccessPayload,
   JwtAdminRefreshPayload,
   JwtRefreshPayload,
@@ -10,8 +9,8 @@ export type RequestWithUser<T = JwtRefreshPayload> = Request & {
   user: T;
 };
 
-export type RequestWithSuperAdmin<
+export type RequestWithAdmin<
   T = JwtAdminAccessPayload | JwtAdminRefreshPayload,
 > = Request & {
-  superAdmin: T;
+  admin: T;
 };
