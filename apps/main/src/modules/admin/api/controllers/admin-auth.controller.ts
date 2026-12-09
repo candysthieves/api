@@ -110,6 +110,6 @@ export class SuperAdminAuthController {
     return this.queryBus.execute<
       SuperAdminProfileQuery,
       SuperAdminProfileViewType
-    >(new SuperAdminProfileQuery(Admin.adminId));
+    >(new SuperAdminProfileQuery(Admin.userId));
   }
 }

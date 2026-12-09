@@ -12,14 +12,14 @@ export type JwtRefreshPayload = {
 };
 
 export type JwtAdminAccessPayload = {
-  adminId: number;
+  userId: number;
   permissions?: string[];
   iat: number;
   exp: number;
 };
 
 export type JwtAdminRefreshPayload = {
-  adminId: number;
+  userId: number;
   sessionId: string;
   permissions?: string[];
   iat: number;

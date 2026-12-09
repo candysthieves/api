@@ -28,9 +28,9 @@ export class SuperAdminGuard implements CanActivate {
 
     const [, accessToken] = match;
     const payload: JwtAdminAccessPayload =
-      await this.jwtAdapter.verifySuperAdminAccessToken(accessToken);
+      await this.jwtAdapter.verifyAccessToken(accessToken);
 
-    const Admin = await this.SuperAdminsRepository.findById(payload.adminId);
+    const Admin = await this.SuperAdminsRepository.findById(payload.userId);
     if (!Admin) {
       DomainExceptions.unauthorized(
         ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,

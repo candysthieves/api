@@ -41,13 +41,13 @@ describe('JwtAdapter (user vs admin token isolation)', () => {
     );
 
     const accessPayload =
-      await jwtAdapter.verifySuperAdminAccessToken(accessToken);
-    expect(accessPayload.adminId).toBe(7);
+      await jwtAdapter.verifyAccessToken(accessToken);
+    expect(accessPayload.userId).toBe(7);
     expect(accessPayload.permissions).toEqual(['X']);
 
     const refreshPayload =
-      await jwtAdapter.verifySuperAdminRefreshToken(refreshToken);
-    expect(refreshPayload.adminId).toBe(7);
+      await jwtAdapter.verifyRefreshToken(refreshToken);
+    expect(refreshPayload.userId).toBe(7);
     expect(refreshPayload.sessionId).toBe('session-1');
     expect(refreshPayload.permissions).toEqual(['X']);
   });

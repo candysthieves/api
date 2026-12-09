@@ -16,6 +16,6 @@ export class SuperAdminLogoutUseCase implements ICommandHandler<
   ) {}
 
   async execute({ payload }: SuperAdminLogoutCommand): Promise<void> {
-    await this.sessionsRepository.deleteById(payload.sessionId, payload.adminId);
+    await this.sessionsRepository.deleteById(payload.sessionId, payload.userId);
   }
 }

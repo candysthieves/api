@@ -6,7 +6,7 @@ import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptio
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 
 export class SuperAdminProfileQuery {
-  constructor(public readonly AdminId: number) {}
+  constructor(public readonly userId: number) {}
 }
 
 @QueryHandler(SuperAdminProfileQuery)
@@ -17,9 +17,9 @@ export class SuperAdminProfileQueryHandler implements IQueryHandler<
   constructor(private readonly SuperAdminsRepository: SuperAdminsRepository) {}
 
   async execute({
-    AdminId,
+    userId,
   }: SuperAdminProfileQuery): Promise<SuperAdminProfileViewType> {
-    const Admin = await this.SuperAdminsRepository.findById(AdminId);
+    const Admin = await this.SuperAdminsRepository.findById(userId);
     if (!Admin) {
       DomainExceptions.unauthorized(
         ErrorStatus.SUPER_ADMIN_INVALID_CREDENTIALS,

@@ -57,7 +57,7 @@ export class JwtAdapter {
     permissions: string[] = [],
   ) {
     return this.jwtService.signAsync(
-      { adminId: String(AdminId), permissions },
+      { userId: String(AdminId), permissions },
       {
         secret: this.jwt_secret_key,
         expiresIn: this.jwt_expires_in,
@@ -72,7 +72,7 @@ export class JwtAdapter {
   ) {
     return this.jwtService.signAsync(
       {
-        adminId: String(AdminId),
+        userId: String(AdminId),
         sessionId,
         permissions,
       },
@@ -97,7 +97,7 @@ export class JwtAdapter {
           secret: this.jwt_secret_key,
         },
       );
-      return { ...payload, adminId: Number(payload.adminId) };
+      return { ...payload, userId: Number(payload.userId) };
     } catch {
       DomainExceptions.invalidToken(
         ErrorStatus.ACCESS_TOKEN_INVALID,
@@ -115,7 +115,7 @@ export class JwtAdapter {
   decodeAdminRefreshToken(refreshToken: string): JwtAdminRefreshPayload {
     const payload =
       this.jwtService.decode<JwtAdminRefreshPayload>(refreshToken);
-    return { ...payload, adminId: Number(payload.adminId) };
+    return { ...payload, userId: Number(payload.userId) };
   }
 
   async verifyRefreshToken(refreshToken: string): Promise<JwtRefreshPayload> {
@@ -132,7 +132,7 @@ export class JwtAdapter {
           secret: this.jwt_secret_refresh_key,
         },
       );
-      return { ...payload, adminId: Number(payload.adminId) };
+      return { ...payload, userId: Number(payload.userId) };
     } catch {
       DomainExceptions.invalidToken(
         ErrorStatus.REFRESH_TOKEN_INVALID,

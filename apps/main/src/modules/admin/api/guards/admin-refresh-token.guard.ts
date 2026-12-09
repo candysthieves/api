@@ -27,7 +27,7 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
     }
 
     const payload: JwtAdminRefreshPayload =
-      await this.jwtAdapter.verifySuperAdminRefreshToken(token);
+      await this.jwtAdapter.verifyRefreshToken(token);
 
     const session = await this.sessionsRepository.findActiveById(
       payload.sessionId,
@@ -40,7 +40,7 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
       );
     }
 
-    if (session.adminUserId !== payload.adminId) {
+    if (session.adminUserId !== payload.userId) {
       DomainExceptions.unauthorized(
         ErrorStatus.SESSION_USER_MISMATCH,
         'session',
@@ -57,7 +57,7 @@ export class SuperAdminRefreshTokenGuard implements CanActivate {
     }
 
     req.superAdmin = {
-      adminId: payload.adminId,
+      userId: payload.userId,
       sessionId: payload.sessionId,
       iat: payload.iat,
       exp: payload.exp,

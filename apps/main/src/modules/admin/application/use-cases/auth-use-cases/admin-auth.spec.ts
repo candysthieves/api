@@ -156,8 +156,8 @@ describe('Admin authentication flow', () => {
       createSuperAdminRefreshToken: jest
         .fn<() => Promise<string>>()
         .mockResolvedValue('new-refresh'),
-      decodeAdminRefreshToken: jest.fn().mockReturnValue({
-        adminId: 5,
+      decodeRefreshToken: jest.fn().mockReturnValue({
+        userId: 5,
         sessionId: 'sess-1',
         iat: 1000,
         exp: 2000,
@@ -180,7 +180,7 @@ describe('Admin authentication flow', () => {
       sessionsRepository,
     );
     const payload = {
-      adminId: 5,
+      userId: 5,
       sessionId: 'sess-1',
       iat: 500,
       exp: 1500,
@@ -206,30 +206,30 @@ describe('Admin authentication flow', () => {
 
   it('validates SuperAdminGuard and SuperAdminRefreshTokenGuard invariants', async () => {
     const jwtAdapter = {
-      verifySuperAdminAccessToken: jest
+      verifyAccessToken: jest
         .fn<
           () => Promise<{
-            adminId: number;
+            userId: number;
             iat: number;
             exp: number;
           }>
         >()
         .mockResolvedValue({
-          adminId: 3,
+          userId: 3,
           iat: 1,
           exp: 2,
         }),
-      verifySuperAdminRefreshToken: jest
+      verifyRefreshToken: jest
         .fn<
           () => Promise<{
-            adminId: number;
+            userId: number;
             sessionId: string;
             iat: number;
             exp: number;
           }>
         >()
         .mockResolvedValue({
-          adminId: 3,
+          userId: 3,
           sessionId: 'sess-3',
           iat: 10,
           exp: 20,
@@ -257,7 +257,7 @@ describe('Admin authentication flow', () => {
       accessGuard.canActivate(createHttpContext(accessReq)),
     ).resolves.toBe(true);
     expect(accessReq.superAdmin).toEqual({
-      adminId: 3,
+      userId: 3,
       iat: 1,
       exp: 2,
     });

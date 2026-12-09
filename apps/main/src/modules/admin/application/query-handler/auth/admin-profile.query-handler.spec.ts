@@ -16,10 +16,10 @@ import {
 
 describe('GET /super-admin/auth/me', () => {
   it('SuperAdminGuard verifies admin access token and attaches request.superAdmin', async () => {
-    const verifySuperAdminAccessToken = jest
+    const verifyAccessToken = jest
       .fn<() => Promise<unknown>>()
       .mockResolvedValueOnce({
-        adminId: 3,
+        userId: 3,
         iat: 1,
         exp: 2,
       });
@@ -28,7 +28,7 @@ describe('GET /super-admin/auth/me', () => {
       .mockResolvedValueOnce({ id: 3, email: 'sa@example.com' });
 
     const guard = new SuperAdminGuard(
-      { verifySuperAdminAccessToken } as unknown as JwtAdapter,
+      { verifyAccessToken } as unknown as JwtAdapter,
       { findById } as unknown as SuperAdminsRepository,
     );
 
@@ -45,10 +45,10 @@ describe('GET /super-admin/auth/me', () => {
       headers: { authorization: 'Bearer admin-token' },
     };
     await expect(guard.canActivate(makeContext(adminReq))).resolves.toBe(true);
-    expect(verifySuperAdminAccessToken).toHaveBeenCalledWith('admin-token');
+    expect(verifyAccessToken).toHaveBeenCalledWith('admin-token');
     expect(findById).toHaveBeenCalledWith(3);
     expect(adminReq.superAdmin).toEqual({
-      adminId: 3,
+      userId: 3,
       iat: 1,
       exp: 2,
     });

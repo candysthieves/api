@@ -46,9 +46,9 @@ export class SuperAdminSessionsRepository {
     return count === 1;
   }
 
-  async deleteById(sessionId: string, AdminId: number): Promise<void> {
+  async deleteById(sessionId: string, userId: number): Promise<void> {
     await this.prismaSession.updateMany({
-      where: { id: sessionId, adminUserId: AdminId, deletedAt: null },
+      where: { id: sessionId, adminUserId: userId, deletedAt: null },
       data: { deletedAt: new Date() },
     });
   }
