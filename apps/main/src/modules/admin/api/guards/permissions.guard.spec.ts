@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { DomainException } from '../../../../core/exceptions/domain-exception.js';
 import { PermissionsGuard } from './permissions.guard.js';
 
 describe('PermissionsGuard', () => {
@@ -8,6 +9,7 @@ describe('PermissionsGuard', () => {
     ({
       getHandler: () => ({}),
       getClass: () => ({}),
+      getType: () => 'http',
       switchToHttp: () => ({
         getRequest: () => ({
           admin: permissions ? { userId: 1, permissions } : undefined,
@@ -56,6 +58,8 @@ describe('PermissionsGuard', () => {
     } as unknown as Reflector;
     const guard = new PermissionsGuard(reflector);
 
-    expect(() => guard.canActivate(createContext(['users:read']))).toThrow();
+    expect(() => guard.canActivate(createContext(['users:read']))).toThrow(
+      DomainException,
+    );
   });
 });

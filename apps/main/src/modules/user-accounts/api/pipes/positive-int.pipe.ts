@@ -6,7 +6,7 @@ import { ErrorStatus } from '../../../../core/exceptions/domain-exception-code.j
 export class PositiveIntPipe implements PipeTransform<string, number> {
   transform(value: string): number {
     const parsed = Number(value);
-    if (!Number.isSafeInteger(parsed) || parsed < 1)
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 2147483647)
       DomainExceptions.badRequest(
         ErrorStatus.VALIDATION_ERROR,
         'userId',

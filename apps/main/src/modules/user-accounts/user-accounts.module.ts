@@ -60,6 +60,8 @@ import { AvatarFileDeletionsRepository } from './infrastructure/repositories/use
 import { AvatarFileDeletionSchedulerService } from './application/services/avatar-file-deletion-scheduler.service.js';
 import { UpdateMyAvatarUseCase } from './application/use-cases/users-use-cases/update-my-avatar.usecase.js';
 import { DeleteUserUseCase } from './application/use-cases/users-use-cases/delete-user.usecase.js';
+import { BanUserUseCase } from './application/use-cases/users-use-cases/ban-user.usecase.js';
+import { UnbanUserUseCase } from './application/use-cases/users-use-cases/unban-user.usecase.js';
 import { DeleteAllUsersUseCase } from './application/use-cases/users-use-cases/delete-all-users.usecase.js';
 import { LocationsController } from './api/controllers/locations.controller.js';
 import { GetCitiesQueryHandler } from './application/query-handler/locations/get-cities.query-handler.js';
@@ -84,6 +86,8 @@ import { ProfileQueryHandler } from './application/query-handler/auth/profile.qu
     UpdateMyAvatarUseCase,
     DeleteMyAvatarUseCase,
     DeleteUserUseCase,
+    BanUserUseCase,
+    UnbanUserUseCase,
     DeleteAllUsersUseCase,
     LoginUseCase,
     LogoutUseCase,

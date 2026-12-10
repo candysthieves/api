@@ -47,6 +47,25 @@ export class UsersRepository {
     });
   }
 
+  async banReasonExists(reasonId: number): Promise<boolean> {
+    const reason = await this.prisma.banReason.findUnique({
+      where: { id: reasonId },
+      select: { id: true },
+    });
+    return reason !== null;
+  }
+
+  async updateBanStatus(
+    userId: number,
+    banReasonId: number | null,
+  ): Promise<boolean> {
+    const { count } = await this.prismaUser.updateMany({
+      where: { id: userId },
+      data: { isBanned: banReasonId !== null, banReasonId },
+    });
+    return count > 0;
+  }
+
   async setPersonal(userId: number): Promise<void> {
     // Already Personal or deleted users require no further action.
     await this.prismaUser.updateMany({
