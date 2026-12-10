@@ -1,5 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Kysely, sql } from 'kysely';
+import type {
+  SubscriptionHistorySort,
+  SubscriptionHistorySortField,
+} from '@libs/contracts';
 import { KYSELY_CLICKHOUSE } from '../../../../../database/database.constants.js';
 import type {
   PaymentDatabase,
@@ -19,6 +23,13 @@ export type SubscriptionHistoryRow = {
   durationDays: number;
 };
 
+const HISTORY_SORT_COLUMNS = {
+  subscriptionType: 'subscription_types.namePaymentStatus',
+  price: 'payments.amount',
+  paymentService: 'payments.provider',
+  paymentDate: 'payments.paymentDate',
+} as const satisfies Record<SubscriptionHistorySortField, string>;
+
 @Injectable()
 export class PaymentsQueryRepository {
   constructor(
@@ -30,6 +41,7 @@ export class PaymentsQueryRepository {
     userId: string,
     page: number,
     pageSize: number,
+    sort: SubscriptionHistorySort = {},
   ): Promise<{ items: SubscriptionHistoryRow[]; totalCount: number }> {
     const query = this.db
       .selectFrom('payments')
@@ -41,27 +53,40 @@ export class PaymentsQueryRepository {
       )
       .where('payments.userId', '=', userId);
 
+    const { sortBy, sortDirection } = sort;
+    const column =
+      sortBy && Object.hasOwn(HISTORY_SORT_COLUMNS, sortBy)
+        ? HISTORY_SORT_COLUMNS[sortBy]
+        : 'payments.createdAt';
+    const direction = sortDirection === 'asc' ? 'asc' : 'desc';
+    let itemsQuery = query.select([
+      'payments.id as id',
+      sql<number>`toUnixTimestamp(${sql.ref('payments.createdAt')})`.as(
+        'createdAtSeconds',
+      ),
+      sql<
+        number | null
+      >`toUnixTimestamp(${sql.ref('payments.paymentDate')})`.as(
+        'paymentDateSeconds',
+      ),
+      'payments.amount as amount',
+      'payments.provider as provider',
+      'payments.status as status',
+      'tariffs.name as subscriptionName',
+      'tariffs.durationDays as durationDays',
+      'subscription_types.namePaymentStatus as subscriptionType',
+    ]);
+    if (column === 'payments.paymentDate') {
+      itemsQuery = itemsQuery.orderBy(
+        sql`isNull(${sql.ref('payments.paymentDate')})`,
+        'asc',
+      );
+    }
+
     const [items, count] = await Promise.all([
-      query
-        .select([
-          'payments.id as id',
-          sql<number>`toUnixTimestamp(${sql.ref('payments.createdAt')})`.as(
-            'createdAtSeconds',
-          ),
-          sql<
-            number | null
-          >`toUnixTimestamp(${sql.ref('payments.paymentDate')})`.as(
-            'paymentDateSeconds',
-          ),
-          'payments.amount as amount',
-          'payments.provider as provider',
-          'payments.status as status',
-          'tariffs.name as subscriptionName',
-          'tariffs.durationDays as durationDays',
-          'subscription_types.namePaymentStatus as subscriptionType',
-        ])
-        .orderBy('payments.createdAt', 'desc')
-        .orderBy('payments.id', 'desc')
+      itemsQuery
+        .orderBy(column, direction)
+        .orderBy('payments.id', direction)
         .limit(pageSize)
         .offset((page - 1) * pageSize)
         .execute(),

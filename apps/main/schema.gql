@@ -32,6 +32,13 @@ type PostFile {
   width: Int!
 }
 
+"""Field to sort posts by"""
+enum PostSortBy {
+  CREATED_AT
+  DESCRIPTION
+  USER_ID
+}
+
 type Query {
   user(id: Int!): User
   users(page: Int = 1, pageSize: Int = 8, searchByUsername: String, sortBy: UserSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [User!]!
@@ -50,8 +57,8 @@ type User {
   id: ID!
   isBanned: Boolean!
   lastName: String
-  payments(page: Int = 1, pageSize: Int = 6): [UserPayment]
-  posts: [Post]
+  payments(page: Int = 1, pageSize: Int = 8, sortBy: UserPaymentSortBy, sortDirection: SortDirection = DESC): [UserPayment]
+  posts(page: Int = 1, pageSize: Int = 8, sortBy: PostSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [Post]
   username: String!
 }
 
@@ -74,6 +81,14 @@ type UserPayment {
   subscriptionEndDate: String
   subscriptionName: String!
   subscriptionType: String!
+}
+
+"""Field to sort a user’s payments by"""
+enum UserPaymentSortBy {
+  PAYMENT_DATE
+  PAYMENT_SERVICE
+  PRICE
+  SUBSCRIPTION_TYPE
 }
 
 """Field to sort users by"""

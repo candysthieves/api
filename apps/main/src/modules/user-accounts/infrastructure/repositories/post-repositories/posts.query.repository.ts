@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service.js';
-import { MediaStatus } from '../../../../../generated/prisma/client.js';
+import {
+  MediaStatus,
+  Prisma,
+  type Post,
+} from '../../../../../generated/prisma/client.js';
 import { PostWithAuthor } from '../../../../../core/types/post-with-author.type.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
@@ -178,16 +182,52 @@ export class PostsQueryRepository {
     });
   }
 
-  async findPostsByUserIds(userIds: readonly number[]) {
-    return this.prismaPost.findMany({
-      where: {
-        userId: { in: [...userIds] },
-        willBeDeleted: null,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+  async findPostPagesByUserIds(
+    userIds: number[],
+    page: number,
+    pageSize: number,
+    sortBy: 'description' | 'userId' | 'createdAt',
+    sortDirection: 'asc' | 'desc',
+  ) {
+    if (userIds.length === 0) return [];
+
+    const columns = {
+      description: Prisma.sql`description`,
+      userId: Prisma.sql`user_id`,
+      createdAt: Prisma.sql`created_at`,
+    };
+    const column = columns[sortBy];
+    const direction =
+      sortDirection === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+    const offset = BigInt(page - 1) * BigInt(pageSize);
+    const end = offset + BigInt(pageSize);
+
+    return this.prisma.$queryRaw<
+      Pick<
+        Post,
+        | 'id'
+        | 'description'
+        | 'images'
+        | 'preview'
+        | 'userId'
+        | 'createdAt'
+        | 'updatedAt'
+      >[]
+    >`
+      WITH ranked_posts AS (
+        SELECT id, description, images, preview, user_id, created_at, updated_at,
+               ROW_NUMBER() OVER (
+                 PARTITION BY user_id ORDER BY ${column} ${direction}, id ${direction}
+               ) AS position
+        FROM "Post"
+        WHERE user_id IN (${Prisma.join(userIds)}) AND will_be_deleted IS NULL
+      )
+      SELECT id, description, images, preview, user_id AS "userId",
+             created_at AS "createdAt", updated_at AS "updatedAt"
+      FROM ranked_posts
+      WHERE position > ${offset} AND position <= ${end}
+      ORDER BY user_id, position
+    `;
   }
 
   async findManyForGraphQL(

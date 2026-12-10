@@ -45,6 +45,7 @@ export class SubscriptionsController {
         payload.userId,
         payload.page,
         payload.pageSize,
+        { sortBy: payload.sortBy, sortDirection: payload.sortDirection },
       ),
     );
     return ObjectResult.success(history);

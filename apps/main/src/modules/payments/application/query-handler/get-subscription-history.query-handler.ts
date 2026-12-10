@@ -1,4 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import type { SubscriptionHistorySort } from '@libs/contracts';
 import { DomainExceptions } from '../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../core/exceptions/domain-exception-code.js';
 import { SubscriptionHistoryViewType } from '../../api/view-types/subscription-history-view.type.js';
@@ -9,6 +10,7 @@ export class GetSubscriptionHistoryQuery {
     public readonly userId: string,
     public readonly page: number,
     public readonly pageSize: number,
+    public readonly sort?: SubscriptionHistorySort,
   ) {}
 }
 
@@ -23,12 +25,14 @@ export class GetSubscriptionHistoryQueryHandler implements IQueryHandler<
     userId,
     page,
     pageSize,
+    sort,
   }: GetSubscriptionHistoryQuery): Promise<SubscriptionHistoryViewType> {
     try {
       const response = await this.paymentsTcpService.getSubscriptionHistory({
         userId,
         page,
         pageSize,
+        ...sort,
       });
       if (!response.error && response.data) return response.data;
     } catch {

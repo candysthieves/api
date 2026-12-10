@@ -1,5 +1,8 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import type { SubscriptionHistoryContract } from '@libs/contracts';
+import type {
+  SubscriptionHistoryContract,
+  SubscriptionHistorySort,
+} from '@libs/contracts';
 import { PaymentsQueryRepository } from '../../infrastructure/repositories/payments/payments.query.repository.js';
 import { SubscriptionHistoryMapper } from '../../api/mappers/subscription-history.mapper.js';
 
@@ -8,6 +11,7 @@ export class GetSubscriptionHistoryQuery {
     public readonly userId: string,
     public readonly page: number,
     public readonly pageSize: number,
+    public readonly sort: SubscriptionHistorySort = {},
   ) {}
 }
 
@@ -24,9 +28,15 @@ export class GetSubscriptionHistoryQueryHandler implements IQueryHandler<
     userId,
     page,
     pageSize,
+    sort,
   }: GetSubscriptionHistoryQuery): Promise<SubscriptionHistoryContract> {
     const { items: payments, totalCount } =
-      await this.paymentsQueryRepository.findHistory(userId, page, pageSize);
+      await this.paymentsQueryRepository.findHistory(
+        userId,
+        page,
+        pageSize,
+        sort,
+      );
     const items = payments.map((payment) =>
       SubscriptionHistoryMapper.toView(payment),
     );

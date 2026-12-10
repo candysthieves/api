@@ -1,4 +1,5 @@
 import { IQueryHandler, QueryBus, QueryHandler } from '@nestjs/cqrs';
+import type { SubscriptionHistorySort } from '@libs/contracts';
 import { GetSubscriptionHistoryQuery } from '../../../../payments/application/query-handler/get-subscription-history.query-handler.js';
 import { SubscriptionHistoryViewType } from '../../../../payments/api/view-types/subscription-history-view.type.js';
 import { UserPaymentsMapper } from '../../../api/mappers/user-payments.mapper.js';
@@ -9,6 +10,7 @@ export class GetUserPaymentsForGraphQLQuery {
     public readonly userId: number,
     public readonly page: number,
     public readonly pageSize: number,
+    public readonly sort: SubscriptionHistorySort,
   ) {}
 }
 
@@ -23,11 +25,12 @@ export class GetUserPaymentsForGraphQLQueryHandler implements IQueryHandler<
     userId,
     page,
     pageSize,
+    sort,
   }: GetUserPaymentsForGraphQLQuery): Promise<UserPaymentModel[]> {
     const history = await this.queryBus.execute<
       GetSubscriptionHistoryQuery,
       SubscriptionHistoryViewType
-    >(new GetSubscriptionHistoryQuery(String(userId), page, pageSize));
+    >(new GetSubscriptionHistoryQuery(String(userId), page, pageSize, sort));
     return history.items.map((payment) =>
       UserPaymentsMapper.toGraphQLUserPaymentModel(payment),
     );

@@ -14,6 +14,8 @@ import { GetSubscriptionHistoryQueryHandler } from '../src/modules/payments/appl
 import { PaymentsTcpService } from '../src/modules/payments/application/payments-tcp.service.js';
 import { graphqlConfig } from '../src/setup/graphql.config.js';
 import { UsersQueryRepository } from '../src/modules/user-accounts/infrastructure/repositories/user-repositories/users.query.repository.js';
+import { PostsQueryRepository } from '../src/modules/user-accounts/infrastructure/repositories/post-repositories/posts.query.repository.js';
+import type { GetSubscriptionHistoryContract } from '@libs/contracts';
 import {
   GetUserForGraphQLQuery,
   GetUserForGraphQLQueryHandler,
@@ -71,16 +73,12 @@ describe('GetUserForGraphQLQueryHandler', () => {
   });
 });
 
-describe('GraphQL User.payments', () => {
+describe('GraphQL User payments and posts', () => {
   let app: NestExpressApplication;
   const getSubscriptionHistory =
-    jest.fn<
-      (params: {
-        userId: string;
-        page: number;
-        pageSize: number;
-      }) => Promise<unknown>
-    >();
+    jest.fn<(params: GetSubscriptionHistoryContract) => Promise<unknown>>();
+  const findPostPagesByUserIds =
+    jest.fn<PostsQueryRepository['findPostPagesByUserIds']>();
   const user = {
     id: 1,
     username: 'first',
@@ -101,7 +99,8 @@ describe('GraphQL User.payments', () => {
         GetUsersForGraphQLQueryHandler,
         GetUserPaymentsForGraphQLQueryHandler,
         GetSubscriptionHistoryQueryHandler,
-        { provide: UserLoadersService, useValue: {} },
+        UserLoadersService,
+        { provide: PostsQueryRepository, useValue: { findPostPagesByUserIds } },
         {
           provide: AdminsRepository,
           useValue: { findById: () => ({ id: 1 }) },
@@ -133,13 +132,17 @@ describe('GraphQL User.payments', () => {
     getSubscriptionHistory
       .mockReset()
       .mockResolvedValue({ data: { items: [] } });
+    findPostPagesByUserIds.mockReset().mockResolvedValue([]);
   });
 
   afterAll(async () => {
     await app?.close();
   });
 
-  function query(source: string, permissions = 'users:read,payments:read') {
+  function query(
+    source: string,
+    permissions = 'users:read,payments:read,posts:read',
+  ) {
     return request(app.getHttpServer())
       .post('/graphql')
       .auth(permissions, { type: 'bearer' })
@@ -148,9 +151,10 @@ describe('GraphQL User.payments', () => {
   }
 
   it.each([
-    ['', 1, 6],
+    ['', 1, 8],
     ['(page: 3, pageSize: 2)', 3, 2],
-    ['(page: null, pageSize: null)', 1, 6],
+    ['(page: null, pageSize: null)', 1, 8],
+    ['(page: 0, pageSize: -1)', 1, 1],
   ])(
     'returns an empty page with arguments %s',
     async (args, page, pageSize) => {
@@ -163,9 +167,107 @@ describe('GraphQL User.payments', () => {
         userId: '1',
         page,
         pageSize,
+        sortDirection: 'desc',
       });
     },
   );
+
+  it.each([
+    ['SUBSCRIPTION_TYPE', 'subscriptionType'],
+    ['PRICE', 'price'],
+    ['PAYMENT_SERVICE', 'paymentService'],
+    ['PAYMENT_DATE', 'paymentDate'],
+  ])('accepts payment sort key %s', async (argument, sortBy) => {
+    const { body } = await query(
+      `{ user(id: 1) { payments(sortBy: ${argument}, sortDirection: ASC) { id } } }`,
+    );
+
+    expect(body).toEqual({ data: { user: { payments: [] } } });
+    expect(getSubscriptionHistory).toHaveBeenCalledWith(
+      expect.objectContaining({ sortBy, sortDirection: 'asc' }),
+    );
+  });
+
+  it('batches each post page across users and keeps aliases independent', async () => {
+    findPostPagesByUserIds.mockImplementation(async (ids, page) =>
+      ids.map((userId) => ({
+        id: `${userId}-${page}`,
+        description: 'post',
+        images: [],
+        preview: null,
+        userId,
+        createdAt: user.createdAt,
+        updatedAt: user.createdAt,
+      })),
+    );
+    const { body } = await query(`{
+      users {
+        id
+        first: posts { id }
+        second: posts(page: 2, pageSize: 1, sortBy: DESCRIPTION, sortDirection: ASC) { id }
+      }
+    }`);
+
+    expect(body).toEqual({
+      data: {
+        users: ['1', '2'].map((id) => ({
+          id,
+          first: [{ id: `${id}-1` }],
+          second: [{ id: `${id}-2` }],
+        })),
+      },
+    });
+    expect(findPostPagesByUserIds).toHaveBeenCalledTimes(2);
+    expect(findPostPagesByUserIds).toHaveBeenCalledWith(
+      [1, 2],
+      1,
+      8,
+      'createdAt',
+      'desc',
+    );
+    expect(findPostPagesByUserIds).toHaveBeenCalledWith(
+      [1, 2],
+      2,
+      1,
+      'description',
+      'asc',
+    );
+  });
+
+  it('returns an empty page for posts sorted by user ID', async () => {
+    const { body } = await query(
+      '{ user(id: 1) { posts(page: 20, sortBy: USER_ID) { id } } }',
+    );
+    expect(body).toEqual({ data: { user: { posts: [] } } });
+    expect(findPostPagesByUserIds).toHaveBeenCalledWith(
+      [1],
+      20,
+      8,
+      'userId',
+      'desc',
+    );
+  });
+
+  it('denies access to posts without posts:read', async () => {
+    const { body } = await query(
+      '{ user(id: 1) { posts { id } } }',
+      'users:read',
+    );
+
+    expect(body.errors[0].path).toEqual(['user', 'posts']);
+    expect(findPostPagesByUserIds).not.toHaveBeenCalled();
+  });
+
+  it('rejects an unknown sort key before loading posts', async () => {
+    const { body } = await request(app.getHttpServer())
+      .post('/graphql')
+      .auth('users:read,posts:read', { type: 'bearer' })
+      .send({ query: '{ user(id: 1) { posts(sortBy: PRICE) { id } } }' })
+      .expect(400);
+
+    expect(body.errors[0].message).toContain('PostSortBy');
+    expect(findPostPagesByUserIds).not.toHaveBeenCalled();
+  });
 
   it('loads each user’s own history and maps every payment status', async () => {
     const statuses = ['pending', 'succeeded', 'canceled', 'failed'];

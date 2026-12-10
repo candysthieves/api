@@ -72,7 +72,18 @@ export class PostsMapper {
     };
   }
 
-  static toGraphQLPostModel(post: Post): PostModel {
+  static toGraphQLPostModel(
+    post: Pick<
+      Post,
+      | 'id'
+      | 'description'
+      | 'images'
+      | 'preview'
+      | 'userId'
+      | 'createdAt'
+      | 'updatedAt'
+    >,
+  ): PostModel {
     const images = Array.isArray(post.images)
       ? (post.images as Array<any>).map((img) =>
           img
