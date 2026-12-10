@@ -17,6 +17,8 @@ import { PostModel } from '../models/post.model.js';
 import { UserLoadersService } from '../../application/loaders/user-loaders.service.js';
 import { GetUserForGraphQLQuery } from '../../application/query-handler/users/get-user-for-graphql.query-handler.js';
 import { GetUsersForGraphQLQuery } from '../../application/query-handler/users/get-users-for-graphql.query-handler.js';
+import { GetUserPaymentsForGraphQLQuery } from '../../application/query-handler/users/get-user-payments-for-graphql.query-handler.js';
+import { UserPaymentModel } from '../../../user-accounts/api/models/user-payment.model.js';
 
 @Resolver(() => UserModel)
 @UseGuards(AdminGuard, PermissionsGuard)
@@ -24,7 +26,7 @@ import { GetUsersForGraphQLQuery } from '../../application/query-handler/users/g
 export class UsersResolver {
   constructor(
     private readonly queryBus: QueryBus,
-    private readonly userLoaders: UserLoadersService,
+    private readonly userLoadersService: UserLoadersService,
   ) {}
 
   @Query(() => UserModel, { name: 'user', nullable: true })
@@ -69,6 +71,20 @@ export class UsersResolver {
   @ResolveField(() => [PostModel])
   @Permissions('posts:read')
   async posts(@Parent() user: UserModel): Promise<PostModel[]> {
-    return this.userLoaders.postsByUserIdLoader.load(user.id);
+    return this.userLoadersService.postsByUserIdLoader.load(user.id);
+  }
+
+  @ResolveField(() => [UserPaymentModel], { nullable: 'itemsAndList' })
+  @Permissions('payments:read')
+  async payments(
+    @Parent() user: UserModel,
+    @Args('page', { type: () => Int, nullable: true, defaultValue: 1 })
+    page: number | null,
+    @Args('pageSize', { type: () => Int, nullable: true, defaultValue: 6 })
+    pageSize: number | null,
+  ): Promise<UserPaymentModel[]> {
+    return this.queryBus.execute(
+      new GetUserPaymentsForGraphQLQuery(user.id, page ?? 1, pageSize ?? 6),
+    );
   }
 }
