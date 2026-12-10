@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common';
 import { UserAccountsModule } from '../user-accounts/user-accounts.module.js';
 import { AdminAuthController } from './api/controllers/admin-auth.controller.js';
+import { AdminPermissionsController } from './api/controllers/admin-permissions.controller.js';
 import { AdminUsersController } from './api/controllers/admin-users.controller.js';
 import { PermissionsGuard } from './api/guards/permissions.guard.js';
 import { AdminRefreshTokenGuard } from './api/guards/admin-refresh-token.guard.js';
 import { AdminGuard } from './api/guards/admin.guard.js';
 import { AdminProfileQueryHandler } from './application/query-handler/auth/admin-profile.query-handler.js';
+import { GetPermissionsQueryHandler } from './application/query-handler/permissions/get-permissions.query-handler.js';
 import { AdminAuthSessionService } from './application/services/admin-auth-session.service.js';
 import { AdminLoginUseCase } from './application/use-cases/auth-use-cases/admin-login.usecase.js';
 import { AdminLogoutUseCase } from './application/use-cases/auth-use-cases/admin-logout.usecase.js';
@@ -26,6 +28,7 @@ import { AdminPermissionsRepository } from './infrastructure/repositories/admin-
   imports: [UserAccountsModule],
   controllers: [
     AdminAuthController,
+    AdminPermissionsController,
     AdminUsersController,
     ModeratorPermissionsController,
   ],
@@ -39,6 +42,7 @@ import { AdminPermissionsRepository } from './infrastructure/repositories/admin-
     AdminRefreshTokenUseCase,
     AdminLogoutUseCase,
     AdminProfileQueryHandler,
+    GetPermissionsQueryHandler,
     AdminGuard,
     AdminRefreshTokenGuard,
     PermissionsGuard,
