@@ -24,13 +24,14 @@ import { jest } from '@jest/globals';
 import { QueryBus } from '@nestjs/cqrs';
 import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service.js';
 import { User } from '../../../../../generated/prisma/client.js';
-import { UsersQueryRepository } from '../../../infrastructure/repositories/user-repositories/users.query.repository.js';
+import { UsersQueryRepository } from '../../../../user-accounts/infrastructure/repositories/user-repositories/users.query.repository.js';
 import {
   GetUsersForGraphQLQuery,
   GetUsersForGraphQLQueryHandler,
 } from './get-users-for-graphql.query-handler.js';
 import { UsersResolver } from '../../../api/resolvers/users.resolver.js';
 import { UserLoadersService } from '../../loaders/user-loaders.service.js';
+import { SortDirection, UserSortBy } from '../../../api/models/user-sort.enum.js';
 
 describe('GraphQL users search by username', () => {
   describe('UsersQueryRepository.findMany', () => {
@@ -70,6 +71,29 @@ describe('GraphQL users search by username', () => {
         orderBy: { createdAt: 'desc' },
       });
     });
+
+    it.each([
+      [UserSortBy.EMAIL, SortDirection.ASC, { email: 'asc' }],
+      [UserSortBy.CREATED_AT, SortDirection.DESC, { createdAt: 'desc' }],
+      [UserSortBy.USERNAME, SortDirection.ASC, { username: 'asc' }],
+    ])(
+      'sorts users by %s %s',
+      async (sortBy, sortDirection, expectedOrderBy) => {
+        const findMany = jest.fn<() => Promise<User[]>>().mockResolvedValue([]);
+        const repository = new UsersQueryRepository({
+          user: { findMany },
+        } as unknown as PrismaService);
+
+        await repository.findMany(1, 8, undefined, sortBy, sortDirection);
+
+        expect(findMany).toHaveBeenCalledWith({
+          where: undefined,
+          skip: 0,
+          take: 8,
+          orderBy: expectedOrderBy,
+        });
+      },
+    );
   });
 
   describe('GetUsersForGraphQLQueryHandler', () => {
@@ -95,7 +119,13 @@ describe('GraphQL users search by username', () => {
         new GetUsersForGraphQLQuery(1, 8, 'alice'),
       );
 
-      expect(findMany).toHaveBeenCalledWith(1, 8, 'alice');
+      expect(findMany).toHaveBeenCalledWith(
+        1,
+        8,
+        'alice',
+        UserSortBy.CREATED_AT,
+        SortDirection.DESC,
+      );
       expect(result).toEqual([
         {
           id: 1,
@@ -122,6 +152,32 @@ describe('GraphQL users search by username', () => {
 
       expect(execute).toHaveBeenCalledWith(
         new GetUsersForGraphQLQuery(1, 5, 'bob'),
+      );
+    });
+
+    it('dispatches GetUsersForGraphQLQuery with sortBy and sortDirection arguments', async () => {
+      const execute = jest.fn<() => Promise<unknown[]>>().mockResolvedValue([]);
+      const resolver = new UsersResolver(
+        { execute } as unknown as QueryBus,
+        {} as UserLoadersService,
+      );
+
+      await resolver.getUsers(
+        1,
+        5,
+        'bob',
+        UserSortBy.EMAIL,
+        SortDirection.ASC,
+      );
+
+      expect(execute).toHaveBeenCalledWith(
+        new GetUsersForGraphQLQuery(
+          1,
+          5,
+          'bob',
+          UserSortBy.EMAIL,
+          SortDirection.ASC,
+        ),
       );
     });
   });
