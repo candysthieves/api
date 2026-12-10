@@ -80,16 +80,25 @@ model User {
   dateOfBirth               DateTime? @map("date_of_birth")
   paymentStatus             PaymentStatus @default(Personal) @map("payment_status")
   isBanned                  Boolean   @default(false) @map("is_banned")
+  banReasonId               Int?      @map("ban_reason_id")
   termsAcceptedAt           DateTime  @default(now()) @map("terms_accepted_at")
   createdAt                 DateTime  @default(now()) @map("created_at")
   updatedAt                 DateTime  @updatedAt @map("updated_at")
 
   country Country? @relation(fields: [countryId], references: [countryId], onDelete: SetNull)
   city    City?    @relation(fields: [cityId], references: [cityId], onDelete: SetNull)
+  banReason BanReason? @relation(fields: [banReasonId], references: [id], onDelete: Restrict)
 
   oauthAccounts OAuthAccount[]
   posts         Post[]
   sessions      Session[]
+}
+
+model BanReason {
+  id    Int    @id @default(autoincrement())
+  code  String @unique
+  name  String
+  users User[]
 }
 
 model AvatarFileDeletion {

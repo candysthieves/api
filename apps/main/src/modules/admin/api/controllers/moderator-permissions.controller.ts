@@ -10,7 +10,7 @@ import {
 import { CommandBus } from '@nestjs/cqrs';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiAddModeratorPermissions } from '../../../../core/swagger/moderator-dto/add-moderator-permissions.swagger.js';
-import { PositiveIntPipe } from '../../../user-accounts/api/pipes/positive-int.pipe.js';
+import { ModeratorIdParamsDto } from '../dto/moderator-id-params.dto.js';
 import { AddModeratorPermissionsCommand } from '../../application/use-cases/add-moderator-permissions.usecase.js';
 import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { AddModeratorPermissionsDto } from '../dto/add-moderator-permissions.dto.js';
@@ -28,7 +28,7 @@ export class ModeratorPermissionsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiAddModeratorPermissions()
   async addPermissions(
-    @Param('moderatorId', PositiveIntPipe) moderatorId: number,
+    @Param() { moderatorId }: ModeratorIdParamsDto,
     @Body() dto: AddModeratorPermissionsDto,
   ): Promise<void> {
     await this.commandBus.execute<AddModeratorPermissionsCommand, void>(
