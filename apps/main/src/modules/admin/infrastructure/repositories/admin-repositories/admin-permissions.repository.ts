@@ -5,6 +5,13 @@ import { PrismaService } from '../../../../../infrastructure/prisma/prisma.servi
 export class AdminPermissionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async findAll(): Promise<{ id: number; code: string; description: string }[]> {
+    return this.prisma.permission.findMany({
+      select: { id: true, code: true, description: true },
+      orderBy: { id: 'asc' },
+    });
+  }
+
   async findByCodes(codes: string[]): Promise<{ id: number; code: string }[]> {
     return this.prisma.permission.findMany({
       where: { code: { in: codes } },

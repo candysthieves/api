@@ -32,6 +32,13 @@ type PostFile {
   width: Int!
 }
 
+"""Field to sort posts by"""
+enum PostSortBy {
+  CREATED_AT
+  DESCRIPTION
+  USER_ID
+}
+
 type Query {
   user(id: Int!): User
   users(page: Int = 1, pageSize: Int = 8, searchByUsername: String, sortBy: UserSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [User!]!
@@ -41,6 +48,10 @@ type Query {
 enum SortDirection {
   ASC
   DESC
+}
+
+type Subscription {
+  posts(page: Int = 1, pageSize: Int = 8, sortBy: PostSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [Post!]!
 }
 
 type User {
