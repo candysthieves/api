@@ -17,7 +17,7 @@ export class AdminProfileQueryHandler implements IQueryHandler<
   constructor(private readonly AdminsRepository: AdminsRepository) {}
 
   async execute({ userId }: AdminProfileQuery): Promise<AdminProfileViewType> {
-    const Admin = await this.AdminsRepository.findById(userId);
+    const Admin = await this.AdminsRepository.findByIdWithPermissions(userId);
     if (!Admin) {
       DomainExceptions.unauthorized(
         ErrorStatus.ADMIN_INVALID_CREDENTIALS,

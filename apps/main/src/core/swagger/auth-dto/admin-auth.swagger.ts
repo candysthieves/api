@@ -70,11 +70,12 @@ export function ApiAdminMe() {
       description: 'Success',
       schema: {
         type: 'object',
-        required: ['id', 'email', 'createdAt'],
+        required: ['id', 'email', 'createdAt', 'permissions'],
         properties: {
           id: { type: 'string' },
           email: { type: 'string' },
           createdAt: { type: 'string', format: 'date-time' },
+          permissions: { type: 'array', items: { type: 'string' } },
         },
       },
     }),

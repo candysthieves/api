@@ -12,4 +12,5 @@ export type AdminProfileViewType = {
   id: string;
   email: string;
   createdAt: Date;
+  permissions: string[];
 };

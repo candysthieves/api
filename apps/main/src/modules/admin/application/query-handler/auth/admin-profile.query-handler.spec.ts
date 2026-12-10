@@ -56,26 +56,31 @@ describe('GET /admin/auth/me', () => {
 
   it('AdminProfileQueryHandler returns admin profile and rejects missing account', async () => {
     const createdAt = new Date('2026-01-01T00:00:00.000Z');
-    const findAdminById = jest
+    const findAdminByIdWithPermissions = jest
       .fn<() => Promise<unknown>>()
       .mockResolvedValueOnce({
         id: 3,
         email: 'sa@example.com',
         createdAt,
+        permissions: [
+          { permission: { code: 'USERS_READ' } },
+          { permission: { code: 'POSTS_DELETE' } },
+        ],
       })
       .mockResolvedValueOnce(null);
 
     const handler = new AdminProfileQueryHandler({
-      findById: findAdminById,
+      findByIdWithPermissions: findAdminByIdWithPermissions,
     } as unknown as AdminsRepository);
 
     const result = await handler.execute(new AdminProfileQuery(3));
 
-    expect(findAdminById).toHaveBeenCalledWith(3);
+    expect(findAdminByIdWithPermissions).toHaveBeenCalledWith(3);
     expect(result).toEqual({
       id: '3',
       email: 'sa@example.com',
       createdAt,
+      permissions: ['USERS_READ', 'POSTS_DELETE'],
     });
 
     await expect(

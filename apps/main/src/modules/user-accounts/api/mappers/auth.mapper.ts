@@ -17,11 +17,17 @@ export class AuthMapper {
     };
   }
 
-  static toAdminProfileView(Admin: AdminUser): AdminProfileViewType {
+  static toAdminProfileView(Admin: {
+    id: number;
+    email: string;
+    createdAt: Date;
+    permissions: { permission: { code: string } }[];
+  }): AdminProfileViewType {
     return {
       id: String(Admin.id),
       email: Admin.email,
       createdAt: Admin.createdAt,
+      permissions: Admin.permissions.map((p) => p.permission.code),
     };
   }
 }
