@@ -41,7 +41,7 @@ enum PostSortBy {
 
 type Query {
   user(id: Int!): User
-  users(page: Int = 1, pageSize: Int = 8, searchByUsername: String, sortBy: UserSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [User!]!
+  users(page: Int! = 1, pageSize: Int! = 8, searchByUsername: String, sortBy: UserSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [User!]!
 }
 
 """Sort direction"""
@@ -57,8 +57,8 @@ type User {
   id: ID!
   isBanned: Boolean!
   lastName: String
-  payments(page: Int = 1, pageSize: Int = 8, sortBy: UserPaymentSortBy, sortDirection: SortDirection = DESC): [UserPayment]
-  posts(page: Int = 1, pageSize: Int = 8, sortBy: PostSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [Post]
+  payments(page: Int! = 1, pageSize: Int! = 8, sortBy: UserPaymentSortBy, sortDirection: SortDirection = DESC): [UserPayment]
+  posts(page: Int! = 1, pageSize: Int! = 8, sortBy: PostSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [Post]
   username: String!
 }
 

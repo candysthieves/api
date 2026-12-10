@@ -153,8 +153,6 @@ describe('GraphQL User payments and posts', () => {
   it.each([
     ['', 1, 8],
     ['(page: 3, pageSize: 2)', 3, 2],
-    ['(page: null, pageSize: null)', 1, 8],
-    ['(page: 0, pageSize: -1)', 1, 1],
   ])(
     'returns an empty page with arguments %s',
     async (args, page, pageSize) => {
@@ -171,6 +169,40 @@ describe('GraphQL User payments and posts', () => {
       });
     },
   );
+
+  it.each([
+    ['users', 'page', '{ users(page: 0) { id } }'],
+    ['posts', 'pageSize', '{ user(id: 1) { posts(pageSize: -1) { id } } }'],
+    ['payments', 'page', '{ user(id: 1) { payments(page: 0) { id } } }'],
+    [
+      'payments',
+      'pageSize',
+      '{ user(id: 1) { payments(pageSize: -1) { id } } }',
+    ],
+  ])('%s rejects %s below 1', async (_name, field, source) => {
+    const { body } = await query(source);
+
+    expect(body.errors[0].message).toBe(`${field} must be at least 1`);
+    expect(getSubscriptionHistory).not.toHaveBeenCalled();
+    expect(findPostPagesByUserIds).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['users', '{ users(page: null) { id } }'],
+    ['posts', '{ user(id: 1) { posts(pageSize: null) { id } } }'],
+    ['payments', '{ user(id: 1) { payments(page: null) { id } } }'],
+    ['payments', '{ user(id: 1) { payments(pageSize: null) { id } } }'],
+  ])('%s rejects null pagination arguments', async (_name, source) => {
+    const { body } = await request(app.getHttpServer())
+      .post('/graphql')
+      .auth('users:read,payments:read,posts:read', { type: 'bearer' })
+      .send({ query: source })
+      .expect(400);
+
+    expect(body.errors[0].message).toContain('Int!');
+    expect(getSubscriptionHistory).not.toHaveBeenCalled();
+    expect(findPostPagesByUserIds).not.toHaveBeenCalled();
+  });
 
   it.each([
     ['SUBSCRIPTION_TYPE', 'subscriptionType'],

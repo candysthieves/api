@@ -40,10 +40,10 @@ export class UsersResolver {
 
   @Query(() => [UserModel], { name: 'users' })
   async getUsers(
-    @Args('page', { type: () => Int, nullable: true, defaultValue: 1 })
-    page?: number,
-    @Args('pageSize', { type: () => Int, nullable: true, defaultValue: 8 })
-    pageSize?: number,
+    @Args('page', { type: () => Int, defaultValue: 1 })
+    page: number,
+    @Args('pageSize', { type: () => Int, defaultValue: 8 })
+    pageSize: number,
     @Args('searchByUsername', { type: () => String, nullable: true })
     searchByUsername?: string,
     @Args('sortBy', {
@@ -74,10 +74,10 @@ export class UsersResolver {
   @Permissions('posts:read')
   async posts(
     @Parent() user: UserModel,
-    @Args('page', { type: () => Int, nullable: true, defaultValue: 1 })
-    page: number | null,
-    @Args('pageSize', { type: () => Int, nullable: true, defaultValue: 8 })
-    pageSize: number | null,
+    @Args('page', { type: () => Int, defaultValue: 1 })
+    page: number,
+    @Args('pageSize', { type: () => Int, defaultValue: 8 })
+    pageSize: number,
     @Args('sortBy', {
       type: () => PostSortBy,
       nullable: true,
@@ -93,8 +93,8 @@ export class UsersResolver {
   ): Promise<PostModel[]> {
     return this.userLoadersService.loadPosts(
       user.id,
-      Math.max(1, page ?? 1),
-      Math.max(1, pageSize ?? 8),
+      page,
+      pageSize,
       sortBy ?? PostSortBy.CREATED_AT,
       sortDirection ?? SortDirection.DESC,
     );
@@ -104,10 +104,10 @@ export class UsersResolver {
   @Permissions('payments:read')
   async payments(
     @Parent() user: UserModel,
-    @Args('page', { type: () => Int, nullable: true, defaultValue: 1 })
-    page: number | null,
-    @Args('pageSize', { type: () => Int, nullable: true, defaultValue: 8 })
-    pageSize: number | null,
+    @Args('page', { type: () => Int, defaultValue: 1 })
+    page: number,
+    @Args('pageSize', { type: () => Int, defaultValue: 8 })
+    pageSize: number,
     @Args('sortBy', { type: () => UserPaymentSortBy, nullable: true })
     sortBy: UserPaymentSortBy | null,
     @Args('sortDirection', {
@@ -118,15 +118,10 @@ export class UsersResolver {
     sortDirection: SortDirection | null,
   ): Promise<UserPaymentModel[]> {
     return this.queryBus.execute(
-      new GetUserPaymentsForGraphQLQuery(
-        user.id,
-        Math.max(1, page ?? 1),
-        Math.max(1, pageSize ?? 8),
-        {
-          sortBy: sortBy ?? undefined,
-          sortDirection: sortDirection ?? SortDirection.DESC,
-        },
-      ),
+      new GetUserPaymentsForGraphQLQuery(user.id, page, pageSize, {
+        sortBy: sortBy ?? undefined,
+        sortDirection: sortDirection ?? SortDirection.DESC,
+      }),
     );
   }
 }

@@ -5,6 +5,7 @@ import { PostsMapper } from '../../../user-accounts/api/mappers/posts.mapper.js'
 import { PostModel } from '../../api/models/post.model.js';
 import { PostSortBy } from '../../api/models/post-sort.enum.js';
 import { SortDirection } from '../../api/models/user-sort.enum.js';
+import { validatePagination } from '../helpers/validate-pagination.helper.js';
 
 @Injectable({ scope: Scope.REQUEST })
 export class UserLoadersService {
@@ -22,6 +23,7 @@ export class UserLoadersService {
     sortBy: PostSortBy,
     sortDirection: SortDirection,
   ): Promise<PostModel[]> {
+    validatePagination(page, pageSize);
     const key = JSON.stringify([page, pageSize, sortBy, sortDirection]);
     let loader = this.postLoaders.get(key);
     if (!loader) {

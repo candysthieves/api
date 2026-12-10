@@ -1,5 +1,6 @@
 import { IQueryHandler, QueryBus, QueryHandler } from '@nestjs/cqrs';
 import type { SubscriptionHistorySort } from '@libs/contracts';
+import { validatePagination } from '../../helpers/validate-pagination.helper.js';
 import { GetSubscriptionHistoryQuery } from '../../../../payments/application/query-handler/get-subscription-history.query-handler.js';
 import { SubscriptionHistoryViewType } from '../../../../payments/api/view-types/subscription-history-view.type.js';
 import { UserPaymentsMapper } from '../../../api/mappers/user-payments.mapper.js';
@@ -27,6 +28,7 @@ export class GetUserPaymentsForGraphQLQueryHandler implements IQueryHandler<
     pageSize,
     sort,
   }: GetUserPaymentsForGraphQLQuery): Promise<UserPaymentModel[]> {
+    validatePagination(page, pageSize);
     const history = await this.queryBus.execute<
       GetSubscriptionHistoryQuery,
       SubscriptionHistoryViewType
