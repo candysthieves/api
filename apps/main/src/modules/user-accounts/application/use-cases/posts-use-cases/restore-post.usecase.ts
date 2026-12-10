@@ -1,4 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { Inject, Optional } from '@nestjs/common';
+import { PubSub } from 'graphql-subscriptions';
+import {
+  POSTS_CHANGED_EVENT,
+  POSTS_PUB_SUB,
+} from '../../../../admin/api/resolvers/posts.resolver.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { PostsRepository } from '../../../infrastructure/repositories/post-repositories/posts.repository.js';
@@ -12,7 +18,10 @@ export class RestorePostCommand {
 
 @CommandHandler(RestorePostCommand)
 export class RestorePostUseCase implements ICommandHandler<RestorePostCommand> {
-  constructor(private readonly postsRepository: PostsRepository) {}
+  constructor(
+    private readonly postsRepository: PostsRepository,
+    @Optional() @Inject(POSTS_PUB_SUB) private readonly pubSub?: PubSub,
+  ) {}
 
   async execute(command: RestorePostCommand): Promise<void> {
     const post = await this.postsRepository.findById(command.postId);
@@ -34,5 +43,6 @@ export class RestorePostUseCase implements ICommandHandler<RestorePostCommand> {
     }
 
     await this.postsRepository.restore(post.id);
+    await this.pubSub?.publish(POSTS_CHANGED_EVENT, {});
   }
 }

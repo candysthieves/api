@@ -1,7 +1,8 @@
 import { join } from 'node:path';
 import { CqrsModule } from '@nestjs/cqrs';
 import { GraphQLModule } from '@nestjs/graphql';
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { ApolloDriverConfig } from '@nestjs/apollo';
+import { graphqlConfig } from './setup/graphql.config.js';
 // импорт configModule должен быть в самом верху
 import { configModule } from './setup/config.js';
 import { Module } from '@nestjs/common';
@@ -20,15 +21,7 @@ import { AdminModule } from './modules/admin/admin.module.js';
     configModule,
     ScheduleModule.forRoot(),
     PrismaModule,
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'apps/main/schema.gql'),
-      sortSchema: true,
-      playground: true,
-      path: '/graphql',
-      fieldResolverEnhancers: ['guards'],
-      context: ({ req, res }: { req: any; res: any }) => ({ req, res }),
-    }),
+    GraphQLModule.forRoot<ApolloDriverConfig>(graphqlConfig),
     CoreModule,
     CqrsModule.forRoot(),
     UserAccountsModule,

@@ -1,4 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import {
+  SortDirection,
+  UserSortBy,
+} from '../../../../admin/api/models/user-sort.enum.js';
 import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
@@ -49,6 +53,8 @@ export class UsersQueryRepository {
     page: number = 1,
     pageSize: number = 8,
     searchByUsername?: string,
+    sortBy: UserSortBy = UserSortBy.CREATED_AT,
+    sortDirection: SortDirection = SortDirection.DESC,
   ) {
     const safePage = Math.max(1, page);
     const safePageSize = Math.max(1, pageSize);
@@ -65,7 +71,7 @@ export class UsersQueryRepository {
         : undefined,
       skip: (safePage - 1) * safePageSize,
       take: safePageSize,
-      orderBy: { createdAt: 'desc' },
+      orderBy: { [sortBy]: sortDirection },
     });
   }
 }

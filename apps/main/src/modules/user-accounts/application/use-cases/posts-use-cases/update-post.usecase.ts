@@ -1,4 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { Inject, Optional } from '@nestjs/common';
+import { PubSub } from 'graphql-subscriptions';
+import {
+  POSTS_CHANGED_EVENT,
+  POSTS_PUB_SUB,
+} from '../../../../admin/api/resolvers/posts.resolver.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { PostsRepository } from '../../../infrastructure/repositories/post-repositories/posts.repository.js';
@@ -13,7 +19,10 @@ export class UpdatePostCommand {
 
 @CommandHandler(UpdatePostCommand)
 export class UpdatePostUseCase implements ICommandHandler<UpdatePostCommand> {
-  constructor(private readonly postsRepository: PostsRepository) {}
+  constructor(
+    private readonly postsRepository: PostsRepository,
+    @Optional() @Inject(POSTS_PUB_SUB) private readonly pubSub?: PubSub,
+  ) {}
 
   async execute(command: UpdatePostCommand): Promise<void> {
     const post = await this.postsRepository.findById(command.postId);
@@ -35,5 +44,6 @@ export class UpdatePostUseCase implements ICommandHandler<UpdatePostCommand> {
     }
 
     await this.postsRepository.updateDescription(post.id, command.description);
+    await this.pubSub?.publish(POSTS_CHANGED_EVENT, {});
   }
 }

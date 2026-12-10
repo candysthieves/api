@@ -12,6 +12,7 @@ import { AdminGuard } from '../guards/admin.guard.js';
 import { PermissionsGuard } from '../guards/permissions.guard.js';
 import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { UserModel } from '../models/user.model.js';
+import { SortDirection, UserSortBy } from '../models/user-sort.enum.js';
 import { PostModel } from '../models/post.model.js';
 import { UserLoadersService } from '../../application/loaders/user-loaders.service.js';
 import { GetUserForGraphQLQuery } from '../../application/query-handler/users/get-user-for-graphql.query-handler.js';
@@ -41,9 +42,27 @@ export class UsersResolver {
     pageSize?: number,
     @Args('searchByUsername', { type: () => String, nullable: true })
     searchByUsername?: string,
+    @Args('sortBy', {
+      type: () => UserSortBy,
+      nullable: true,
+      defaultValue: UserSortBy.CREATED_AT,
+    })
+    sortBy?: UserSortBy,
+    @Args('sortDirection', {
+      type: () => SortDirection,
+      nullable: true,
+      defaultValue: SortDirection.DESC,
+    })
+    sortDirection?: SortDirection,
   ): Promise<UserModel[]> {
     return this.queryBus.execute(
-      new GetUsersForGraphQLQuery(page, pageSize, searchByUsername),
+      new GetUsersForGraphQLQuery(
+        page,
+        pageSize,
+        searchByUsername,
+        sortBy,
+        sortDirection,
+      ),
     );
   }
 

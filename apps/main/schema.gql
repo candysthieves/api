@@ -34,7 +34,13 @@ type PostFile {
 
 type Query {
   user(id: Int!): User
-  users(page: Int = 1, pageSize: Int = 8, searchByUsername: String): [User!]!
+  users(page: Int = 1, pageSize: Int = 8, searchByUsername: String, sortBy: UserSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [User!]!
+}
+
+"""Sort direction"""
+enum SortDirection {
+  ASC
+  DESC
 }
 
 type User {
@@ -68,4 +74,11 @@ type UserPayment {
   subscriptionEndDate: String
   subscriptionName: String!
   subscriptionType: String!
+}
+
+"""Field to sort users by"""
+enum UserSortBy {
+  CREATED_AT
+  EMAIL
+  USERNAME
 }
