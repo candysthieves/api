@@ -26,7 +26,7 @@ import { UnbanUserCommand } from '../../../user-accounts/application/use-cases/u
 import {
   ApiBanUser,
   ApiUnbanUser,
-} from '../../../../core/swagger/user-dto/update-user-ban.swagger.js';
+} from '../../../../core/swagger/user-dto/user-ban.swagger.js';
 
 @ApiTags('Admin Users')
 @UseGuards(AdminGuard, PermissionsGuard)
