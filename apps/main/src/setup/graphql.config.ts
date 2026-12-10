@@ -25,6 +25,9 @@ export const graphqlConfig: ApolloDriverConfig = {
   sortSchema: true,
   playground: true,
   path: '/graphql',
+  subscriptions: {
+    'graphql-ws': true,
+  },
   fieldResolverEnhancers: ['guards'],
   context: ({ req, res }: { req: any; res: any }) => ({ req, res }),
 };

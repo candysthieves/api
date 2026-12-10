@@ -189,4 +189,25 @@ export class PostsQueryRepository {
       },
     });
   }
+
+  async findManyForGraphQL(
+    page: number = 1,
+    pageSize: number = 8,
+    sortBy: 'description' | 'userId' | 'createdAt' = 'createdAt',
+    sortDirection: 'asc' | 'desc' = 'desc',
+  ) {
+    const safePage = Math.max(1, page);
+    const safePageSize = Math.max(1, pageSize);
+
+    return this.prismaPost.findMany({
+      where: {
+        willBeDeleted: null,
+      },
+      orderBy: {
+        [sortBy]: sortDirection,
+      },
+      skip: (safePage - 1) * safePageSize,
+      take: safePageSize,
+    });
+  }
 }

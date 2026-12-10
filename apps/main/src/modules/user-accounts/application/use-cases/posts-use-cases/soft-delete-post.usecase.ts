@@ -1,4 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { Inject, Optional } from '@nestjs/common';
+import { PubSub } from 'graphql-subscriptions';
+import {
+  POSTS_CHANGED_EVENT,
+  POSTS_PUB_SUB,
+} from '../../../../admin/api/resolvers/posts.resolver.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { PostsRepository } from '../../../infrastructure/repositories/post-repositories/posts.repository.js';
@@ -12,7 +18,10 @@ export class SoftDeletePostCommand {
 
 @CommandHandler(SoftDeletePostCommand)
 export class SoftDeletePostUseCase implements ICommandHandler<SoftDeletePostCommand> {
-  constructor(private readonly postsRepository: PostsRepository) {}
+  constructor(
+    private readonly postsRepository: PostsRepository,
+    @Optional() @Inject(POSTS_PUB_SUB) private readonly pubSub?: PubSub,
+  ) {}
 
   async execute(command: SoftDeletePostCommand): Promise<void> {
     const post = await this.postsRepository.findById(command.postId);
@@ -37,5 +46,6 @@ export class SoftDeletePostUseCase implements ICommandHandler<SoftDeletePostComm
       post.id,
       new Date(Date.now() + 60 * 60 * 1000),
     );
+    await this.pubSub?.publish(POSTS_CHANGED_EVENT, {});
   }
 }

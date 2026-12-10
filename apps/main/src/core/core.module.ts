@@ -9,6 +9,8 @@ import { RecaptchaAdapter } from './adapters/recaptcha.adapter.js';
 import { RabbitMqModule } from './rabbitmq/rabbitmq.module.js';
 import { SseController } from './sse/sse.controller.js';
 import { SseService } from './sse/sse.service.js';
+import { PubSub } from 'graphql-subscriptions';
+import { POSTS_PUB_SUB } from '../modules/admin/api/resolvers/posts.resolver.js';
 
 //глобальный модуль для провайдеров и модулей необходимых во всех частях приложения (например LoggerService, CqrsModule, etc...)
 @Global()
@@ -23,6 +25,10 @@ import { SseService } from './sse/sse.service.js';
     EmailAdapter,
     RecaptchaAdapter,
     SseService,
+    {
+      provide: POSTS_PUB_SUB,
+      useValue: new PubSub(),
+    },
   ],
   exports: [
     AppConfig,
@@ -33,6 +39,7 @@ import { SseService } from './sse/sse.service.js';
     EmailAdapter,
     RecaptchaAdapter,
     SseService,
+    POSTS_PUB_SUB,
   ],
 })
 export class CoreModule {}
