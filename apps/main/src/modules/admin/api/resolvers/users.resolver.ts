@@ -14,9 +14,13 @@ import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { UserModel } from '../models/user.model.js';
 import { SortDirection, UserSortBy } from '../models/user-sort.enum.js';
 import { PostModel } from '../models/post.model.js';
+import { PostSortBy } from '../models/post-sort.enum.js';
+import { UserPaymentSortBy } from '../models/user-payment-sort.enum.js';
 import { UserLoadersService } from '../../application/loaders/user-loaders.service.js';
 import { GetUserForGraphQLQuery } from '../../application/query-handler/users/get-user-for-graphql.query-handler.js';
 import { GetUsersForGraphQLQuery } from '../../application/query-handler/users/get-users-for-graphql.query-handler.js';
+import { GetUserPaymentsForGraphQLQuery } from '../../application/query-handler/users/get-user-payments-for-graphql.query-handler.js';
+import { UserPaymentModel } from '../../../user-accounts/api/models/user-payment.model.js';
 
 @Resolver(() => UserModel)
 @UseGuards(AdminGuard, PermissionsGuard)
@@ -24,7 +28,7 @@ import { GetUsersForGraphQLQuery } from '../../application/query-handler/users/g
 export class UsersResolver {
   constructor(
     private readonly queryBus: QueryBus,
-    private readonly userLoaders: UserLoadersService,
+    private readonly userLoadersService: UserLoadersService,
   ) {}
 
   @Query(() => UserModel, { name: 'user', nullable: true })
@@ -36,10 +40,10 @@ export class UsersResolver {
 
   @Query(() => [UserModel], { name: 'users' })
   async getUsers(
-    @Args('page', { type: () => Int, nullable: true, defaultValue: 1 })
-    page?: number,
-    @Args('pageSize', { type: () => Int, nullable: true, defaultValue: 8 })
-    pageSize?: number,
+    @Args('page', { type: () => Int, defaultValue: 1 })
+    page: number,
+    @Args('pageSize', { type: () => Int, defaultValue: 8 })
+    pageSize: number,
     @Args('searchByUsername', { type: () => String, nullable: true })
     searchByUsername?: string,
     @Args('sortBy', {
@@ -68,7 +72,56 @@ export class UsersResolver {
 
   @ResolveField(() => [PostModel])
   @Permissions('posts:read')
-  async posts(@Parent() user: UserModel): Promise<PostModel[]> {
-    return this.userLoaders.postsByUserIdLoader.load(user.id);
+  async posts(
+    @Parent() user: UserModel,
+    @Args('page', { type: () => Int, defaultValue: 1 })
+    page: number,
+    @Args('pageSize', { type: () => Int, defaultValue: 8 })
+    pageSize: number,
+    @Args('sortBy', {
+      type: () => PostSortBy,
+      nullable: true,
+      defaultValue: PostSortBy.CREATED_AT,
+    })
+    sortBy: PostSortBy | null,
+    @Args('sortDirection', {
+      type: () => SortDirection,
+      nullable: true,
+      defaultValue: SortDirection.DESC,
+    })
+    sortDirection: SortDirection | null,
+  ): Promise<PostModel[]> {
+    return this.userLoadersService.loadPosts(
+      user.id,
+      page,
+      pageSize,
+      sortBy ?? PostSortBy.CREATED_AT,
+      sortDirection ?? SortDirection.DESC,
+    );
+  }
+
+  @ResolveField(() => [UserPaymentModel], { nullable: 'itemsAndList' })
+  @Permissions('payments:read')
+  async payments(
+    @Parent() user: UserModel,
+    @Args('page', { type: () => Int, defaultValue: 1 })
+    page: number,
+    @Args('pageSize', { type: () => Int, defaultValue: 8 })
+    pageSize: number,
+    @Args('sortBy', { type: () => UserPaymentSortBy, nullable: true })
+    sortBy: UserPaymentSortBy | null,
+    @Args('sortDirection', {
+      type: () => SortDirection,
+      nullable: true,
+      defaultValue: SortDirection.DESC,
+    })
+    sortDirection: SortDirection | null,
+  ): Promise<UserPaymentModel[]> {
+    return this.queryBus.execute(
+      new GetUserPaymentsForGraphQLQuery(user.id, page, pageSize, {
+        sortBy: sortBy ?? undefined,
+        sortDirection: sortDirection ?? SortDirection.DESC,
+      }),
+    );
   }
 }

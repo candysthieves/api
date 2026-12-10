@@ -14,7 +14,15 @@ export type SubscriptionHistoryItemContract = {
   status: PaymentHistoryStatus;
 };
 
-export type GetSubscriptionHistoryContract = {
+export type SubscriptionHistorySortField =
+  'subscriptionType' | 'price' | 'paymentService' | 'paymentDate';
+
+export type SubscriptionHistorySort = {
+  sortBy?: SubscriptionHistorySortField;
+  sortDirection?: 'asc' | 'desc';
+};
+
+export type GetSubscriptionHistoryContract = SubscriptionHistorySort & {
   userId: string;
   page: number;
   pageSize: number;

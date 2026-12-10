@@ -27,7 +27,7 @@ describe('GetSubscriptionHistoryQueryHandler pagination', () => {
   const handler = new GetSubscriptionHistoryQueryHandler({
     findHistory,
   } as unknown as PaymentsQueryRepository);
-  const query = { userId: '42', page: 1, pageSize: 2 };
+  const query = { userId: '42', page: 1, pageSize: 2, sort: {} };
 
   it('returns zero totalCount when there are no payments', async () => {
     findHistory.mockResolvedValueOnce({ items: [], totalCount: 0 });

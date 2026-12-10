@@ -19,6 +19,7 @@ import { PostsResolver } from './api/resolvers/posts.resolver.js';
 import { UserLoadersService } from './application/loaders/user-loaders.service.js';
 import { GetUserForGraphQLQueryHandler } from './application/query-handler/users/get-user-for-graphql.query-handler.js';
 import { GetUsersForGraphQLQueryHandler } from './application/query-handler/users/get-users-for-graphql.query-handler.js';
+import { GetUserPaymentsForGraphQLQueryHandler } from './application/query-handler/users/get-user-payments-for-graphql.query-handler.js';
 import { GetPostsForGraphQLQueryHandler } from './application/query-handler/posts/get-posts-for-graphql.query-handler.js';
 import { ModeratorPermissionsController } from './api/controllers/moderator-permissions.controller.js';
 import { AddModeratorPermissionsUseCase } from './application/use-cases/add-moderator-permissions.usecase.js';
@@ -51,6 +52,7 @@ import { AdminPermissionsRepository } from './infrastructure/repositories/admin-
     UserLoadersService,
     GetUserForGraphQLQueryHandler,
     GetUsersForGraphQLQueryHandler,
+    GetUserPaymentsForGraphQLQueryHandler,
     GetPostsForGraphQLQueryHandler,
   ],
 })

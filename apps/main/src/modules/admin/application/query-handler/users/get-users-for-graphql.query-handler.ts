@@ -2,6 +2,7 @@ import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { UsersQueryRepository } from '../../../../user-accounts/infrastructure/repositories/user-repositories/users.query.repository.js';
 import { UsersMapper } from '../../../../user-accounts/api/mappers/users.mapper.js';
 import { UserModel } from '../../../api/models/user.model.js';
+import { validatePagination } from '../../helpers/validate-pagination.helper.js';
 import {
   SortDirection,
   UserSortBy,
@@ -31,6 +32,7 @@ export class GetUsersForGraphQLQueryHandler implements IQueryHandler<
     sortBy,
     sortDirection,
   }: GetUsersForGraphQLQuery): Promise<UserModel[]> {
+    validatePagination(page, pageSize);
     const users = await this.usersQueryRepository.findMany(
       page,
       pageSize,
