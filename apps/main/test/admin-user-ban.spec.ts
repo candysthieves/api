@@ -5,6 +5,8 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { JwtAdapter } from '../src/core/adapters/jwt.adapter.js';
+import { ErrorStatus } from '../src/core/exceptions/domain-exception-code.js';
+import { DomainExceptions } from '../src/core/exceptions/domain-exceptions.js';
 import { AdminUsersController } from '../src/modules/admin/api/controllers/admin-users.controller.js';
 import { AdminsRepository } from '../src/modules/admin/infrastructure/repositories/admin-repositories/admins.repository.js';
 import { BanUserUseCase } from '../src/modules/user-accounts/application/use-cases/users-use-cases/ban-user.usecase.js';
@@ -27,14 +29,23 @@ describe('Admin REST user bans', () => {
   let app: NestExpressApplication;
   let jwt: JwtAdapter;
   let banReasonId: number | null;
+  const findByIdOrNotFound = (id: number) => {
+    if (id !== 42) {
+      DomainExceptions.notFound(
+        ErrorStatus.USER_NOT_FOUND,
+        'userId',
+        'User not found',
+      );
+    }
+    return { id };
+  };
   const banReasonExists = jest.fn(async (id: number) => id === 1 || id === 2);
-  const updateBanStatus = jest.fn(
-    async (id: number, reasonId: number | null) => {
-      if (id !== 42) return false;
-      banReasonId = reasonId;
-      return true;
-    },
-  );
+  const banUser = jest.fn(async (_userId: number, reasonId: number) => {
+    banReasonId = reasonId;
+  });
+  const unbanUser = jest.fn((_userId: number) => {
+    banReasonId = null;
+  });
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -62,7 +73,7 @@ describe('Admin REST user bans', () => {
         },
         {
           provide: UsersRepository,
-          useValue: { banReasonExists, updateBanStatus },
+          useValue: { findByIdOrNotFound, banReasonExists, banUser, unbanUser },
         },
       ],
     }).compile();
@@ -76,7 +87,8 @@ describe('Admin REST user bans', () => {
   beforeEach(() => {
     banReasonId = null;
     banReasonExists.mockClear();
-    updateBanStatus.mockClear();
+    banUser.mockClear();
+    unbanUser.mockClear();
   });
 
   afterAll(async () => {
@@ -124,10 +136,11 @@ describe('Admin REST user bans', () => {
       .auth(await adminToken(), { type: 'bearer' })
       .send(body)
       .expect(400);
-    expect(updateBanStatus).not.toHaveBeenCalled();
+    expect(banUser).not.toHaveBeenCalled();
   });
 
   describe.each(['ban', 'unban'])('%s', (action) => {
+    const updateUser = action === 'ban' ? banUser : unbanUser;
     function call(userId: string | number) {
       const req = request(app.getHttpServer()).patch(
         `/admin/users/${userId}/${action}`,
@@ -141,7 +154,7 @@ describe('Admin REST user bans', () => {
         await call(id)
           .auth(await adminToken(), { type: 'bearer' })
           .expect(400);
-        expect(updateBanStatus).not.toHaveBeenCalled();
+        expect(updateUser).not.toHaveBeenCalled();
       },
     );
 
@@ -149,6 +162,8 @@ describe('Admin REST user bans', () => {
       await call(999)
         .auth(await adminToken(), { type: 'bearer' })
         .expect(404);
+      expect(banReasonExists).not.toHaveBeenCalled();
+      expect(updateUser).not.toHaveBeenCalled();
     });
 
     it('requires an administrator token', async () => {
@@ -156,7 +171,7 @@ describe('Admin REST user bans', () => {
       await call(42)
         .auth(await jwt.createAccessToken(42), { type: 'bearer' })
         .expect(401);
-      expect(updateBanStatus).not.toHaveBeenCalled();
+      expect(updateUser).not.toHaveBeenCalled();
     });
 
     it.each(['users:read', 'users:unblock'])(
@@ -165,7 +180,7 @@ describe('Admin REST user bans', () => {
         await call(42)
           .auth(await adminToken([permission]), { type: 'bearer' })
           .expect(403);
-        expect(updateBanStatus).not.toHaveBeenCalled();
+        expect(updateUser).not.toHaveBeenCalled();
       },
     );
   });

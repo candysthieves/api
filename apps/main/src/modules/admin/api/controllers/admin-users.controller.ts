@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { ApiTags } from '@nestjs/swagger';
-import { PositiveIntPipe } from '../../../user-accounts/api/pipes/positive-int.pipe.js';
+import { UserIdParamsDto } from '../../../user-accounts/api/dto/users/user-id-params.dto.js';
 import {
   ApiDeleteAllUsers,
   ApiDeleteUser,
@@ -39,7 +39,7 @@ export class AdminUsersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBanUser()
   async banUser(
-    @Param('userId', PositiveIntPipe) userId: number,
+    @Param() { userId }: UserIdParamsDto,
     @Body() dto: BanUserDto,
   ): Promise<void> {
     await this.commandBus.execute<BanUserCommand, void>(
@@ -51,9 +51,7 @@ export class AdminUsersController {
   @Permissions('users:block')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiUnbanUser()
-  async unbanUser(
-    @Param('userId', PositiveIntPipe) userId: number,
-  ): Promise<void> {
+  async unbanUser(@Param() { userId }: UserIdParamsDto): Promise<void> {
     await this.commandBus.execute<UnbanUserCommand, void>(
       new UnbanUserCommand(userId),
     );
@@ -63,9 +61,7 @@ export class AdminUsersController {
   @Permissions('users:delete')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiDeleteUser()
-  async deleteUser(
-    @Param('userId', PositiveIntPipe) userId: number,
-  ): Promise<void> {
+  async deleteUser(@Param() { userId }: UserIdParamsDto): Promise<void> {
     await this.commandBus.execute<DeleteUserCommand, void>(
       new DeleteUserCommand(userId),
     );

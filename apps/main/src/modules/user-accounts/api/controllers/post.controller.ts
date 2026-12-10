@@ -47,7 +47,7 @@ import { ApiGetAllPosts } from '../../../../core/swagger/posts-dto/get-posts.swa
 import { ApiUserPosts } from '../../../../core/swagger/posts-dto/get-user-posts.swagger.js';
 import { FindPostsByUserIdAndCursorQuery } from '../../application/query-handler/posts/find-posts-by-user-id-and-cursor.query-handler.js';
 import { OptionalAccessTokenGuard } from '../guards/optional-access-token.guard.js';
-import { PositiveIntPipe } from '../pipes/positive-int.pipe.js';
+import { UserIdParamsDto } from '../dto/users/user-id-params.dto.js';
 
 @ApiTags('Posts')
 @Controller('posts')
@@ -95,7 +95,7 @@ export class PostController {
   @ApiUserPosts()
   getPostsForUser(
     @Query() query: GetPostsQueryParamsDto,
-    @Param('userId', PositiveIntPipe) userId: number,
+    @Param() { userId }: UserIdParamsDto,
     @User() user: JwtAccessPayload | null,
   ) {
     return this.queryBus.execute(

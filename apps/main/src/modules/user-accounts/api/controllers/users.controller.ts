@@ -35,13 +35,7 @@ import { UpdateMyAvatarCommand } from '../../application/use-cases/users-use-cas
 import { OptionalAccessTokenGuard } from '../guards/optional-access-token.guard.js';
 import { DeleteMyAvatarCommand } from '../../application/use-cases/users-use-cases/delete-my-avatar.usecase.js';
 import { ApiDeleteMyAvatar } from '../../../../core/swagger/user-dto/delete-my-avatar.swagger.js';
-import { PositiveIntPipe } from '../pipes/positive-int.pipe.js';
-import { DeleteUserCommand } from '../../application/use-cases/users-use-cases/delete-user.usecase.js';
-import { DeleteAllUsersCommand } from '../../application/use-cases/users-use-cases/delete-all-users.usecase.js';
-import {
-  ApiDeleteAllUsers,
-  ApiDeleteUser,
-} from '../../../../core/swagger/user-dto/delete-users.swagger.js';
+import { UserIdParamsDto } from '../dto/users/user-id-params.dto.js';
 
 @Controller('users')
 export class UsersController {
@@ -62,7 +56,7 @@ export class UsersController {
   @UseGuards(OptionalAccessTokenGuard)
   @ApiGetUserProfile()
   async getUserProfile(
-    @Param('userId', PositiveIntPipe) userId: number,
+    @Param() { userId }: UserIdParamsDto,
     @User() user: JwtAccessPayload | null,
   ): Promise<GetUserProfileType> {
     return this.queryBus.execute<GetUserProfileQuery, GetUserProfileType>(

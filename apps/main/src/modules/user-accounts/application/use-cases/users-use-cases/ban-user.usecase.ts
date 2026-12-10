@@ -15,7 +15,10 @@ export class BanUserUseCase implements ICommandHandler<BanUserCommand> {
   constructor(private readonly users: UsersRepository) {}
 
   async execute({ userId, reasonId }: BanUserCommand): Promise<void> {
-    if (!(await this.users.banReasonExists(reasonId))) {
+    await this.users.findByIdOrNotFound(userId);
+
+    const reasonExists = await this.users.banReasonExists(reasonId);
+    if (!reasonExists) {
       DomainExceptions.badRequest(
         ErrorStatus.VALIDATION_ERROR,
         'reasonId',
@@ -23,12 +26,6 @@ export class BanUserUseCase implements ICommandHandler<BanUserCommand> {
       );
     }
 
-    if (!(await this.users.updateBanStatus(userId, reasonId))) {
-      DomainExceptions.notFound(
-        ErrorStatus.USER_NOT_FOUND,
-        'userId',
-        'User not found',
-      );
-    }
+    await this.users.banUser(userId, reasonId);
   }
 }
