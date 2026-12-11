@@ -73,7 +73,10 @@ describe('RenewSubscriptionsUseCase', () => {
         return Promise.resolve();
       },
     );
-    payments.findById.mockResolvedValue({ paymentMethodId: 'saved-method' });
+    payments.findById.mockResolvedValue({
+      paymentMethodId: 'saved-method',
+      userName: 'Ana',
+    });
     tariffs.findTariffById.mockResolvedValue({
       name: 'Monthly',
       price: '100',
@@ -95,6 +98,7 @@ describe('RenewSubscriptionsUseCase', () => {
     const payment = payments.create.mock.calls[0][0];
     expect(payment).toMatchObject({
       userId: '42',
+      userName: 'Ana',
       status: 'pending',
       amount: 100,
       externalPaymentId: null,

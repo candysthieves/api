@@ -17,9 +17,15 @@ export class PaymentsController {
     const payment = await this.commandBus.execute<
       CreatePaymentCommand,
       PaymentViewType
-    >(new CreatePaymentCommand(dto.userId, dto.tariffId, dto.provider));
+    >(
+      new CreatePaymentCommand(
+        dto.userId,
+        dto.tariffId,
+        dto.provider,
+        dto.userName,
+      ),
+    );
 
     return ObjectResult.success(payment);
   }
 }
-

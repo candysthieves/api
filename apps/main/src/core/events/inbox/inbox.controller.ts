@@ -5,7 +5,7 @@ import {
   validateImageEvent,
   type AvatarImageEvent,
   type ImageEvent,
-  type PaymentResultEvent,
+  type PaymentsToMainEvent,
 } from '@libs/contracts';
 import { InboxService } from '@main/core/events/inbox/inbox.service.js';
 
@@ -17,7 +17,7 @@ export class InboxController {
 
   @RabbitSubscribe({ name: 'paymentResults' })
   handlePaymentResult(body: Buffer): Promise<void | Nack> {
-    return this.handle<PaymentResultEvent>(body, 'Payment');
+    return this.handle<PaymentsToMainEvent>(body, 'Payment');
   }
 
   @RabbitSubscribe({ name: 'postImageResults' })
@@ -31,7 +31,7 @@ export class InboxController {
   }
 
   private async handle<
-    T extends ImageEvent | AvatarImageEvent | PaymentResultEvent,
+    T extends ImageEvent | AvatarImageEvent | PaymentsToMainEvent,
   >(
     body: Buffer,
     eventName: 'Image' | 'Avatar' | 'Payment',

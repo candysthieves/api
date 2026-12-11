@@ -1,23 +1,6 @@
 import { join } from 'path';
+import type { IncomingMessage } from 'node:http';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin/landingPage/default';
-
-const DEFAULT_USERS_QUERY = `query GetUsers {
-  users(
-    page: 1
-    pageSize: 8
-    sortBy: CREATED_AT
-    sortDirection: DESC
-  ) {
-    id
-    username
-    email
-    firstName
-    lastName
-    isBanned
-    createdAt
-  }
-}`;
 
 export const graphqlConfig: ApolloDriverConfig = {
   driver: ApolloDriver,
@@ -29,5 +12,28 @@ export const graphqlConfig: ApolloDriverConfig = {
     'graphql-ws': true,
   },
   fieldResolverEnhancers: ['guards'],
-  context: ({ req, res }: { req: any; res: any }) => ({ req, res }),
+  context: ({
+    req,
+    res,
+    extra,
+    connectionParams,
+  }: {
+    req?: IncomingMessage;
+    res?: unknown;
+    extra?: { request: IncomingMessage };
+    connectionParams?: Record<string, unknown>;
+  }) => {
+    const hasWebSocketRequest = !req && !!extra;
+    if (!hasWebSocketRequest) return { req, res };
+
+    const headers = { ...extra.request.headers };
+    const authorization = connectionParams?.authorization;
+    const shouldUseConnectionAuthorization =
+      !headers.authorization && typeof authorization === 'string';
+    if (shouldUseConnectionAuthorization) {
+      headers.authorization = authorization;
+    }
+
+    return { req: { headers } };
+  },
 };

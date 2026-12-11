@@ -1,4 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { PaymentUserNameChangedEvent } from '@libs/contracts';
+import { OutboxRepository } from '../../../../../events/outbox/outbox.repository.js';
 import { KYSELY_CLICKHOUSE } from '../../../../../database/database.constants.js';
 import { sql, type Insertable, type Kysely } from 'kysely';
 import { executeMutation } from '../../../../../database/execute-mutation.js';
@@ -10,13 +13,31 @@ import type {
 
 @Injectable()
 export class PaymentsRepository {
+  private readonly logger = new Logger(PaymentsRepository.name);
+
   constructor(
     @Inject(KYSELY_CLICKHOUSE)
     private readonly db: Kysely<PaymentDatabase>,
+    private readonly outbox: OutboxRepository,
   ) {}
 
   async create(payment: Insertable<PaymentsTable>): Promise<void> {
     await this.db.insertInto('payments').values(payment).execute();
+    await this.notifyAdminPaymentsChanged();
+  }
+
+  syncUsername({
+    userId,
+    username,
+  }: PaymentUserNameChangedEvent['data']): Promise<void> {
+    return executeMutation(
+      this.db,
+      this.db
+        .updateTable('payments')
+        .set({ userName: username })
+        .where('userId', '=', userId)
+        .modifyEnd(sql`SETTINGS mutations_sync = 1`),
+    );
   }
 
   findById(id: string): Promise<PaymentEntity | undefined> {
@@ -78,6 +99,7 @@ export class PaymentsRepository {
         )
         .modifyEnd(sql`SETTINGS mutations_sync = 1`),
     );
+    await this.notifyAdminPaymentsChanged();
   }
 
   findExpired(): Promise<PaymentEntity[]> {
@@ -87,5 +109,19 @@ export class PaymentsRepository {
       .where('status', '=', 'pending')
       .where('createdAt', '<=', sql<Date>`now() - INTERVAL 15 MINUTE`)
       .execute();
+  }
+
+  private async notifyAdminPaymentsChanged(): Promise<void> {
+    try {
+      await this.outbox.save({
+        eventId: randomUUID(),
+        consumer: 'MAIN',
+        type: 'admin.payments.changed',
+        data: {},
+      });
+    } catch (error) {
+      // The payment is already persisted.
+      this.logger.warn('Failed to enqueue admin payments update', error);
+    }
   }
 }

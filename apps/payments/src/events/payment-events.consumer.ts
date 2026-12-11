@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Nack, RabbitSubscribe } from '@golevelup/nestjs-rabbitmq';
-import type { PaymentWebhookEvent } from '@libs/contracts';
+import type { MainToPaymentsEvent } from '@libs/contracts';
 import { InboxService } from './inbox/inbox.service.js';
 
 @Injectable()
@@ -10,9 +10,9 @@ export class PaymentEventsConsumer {
   constructor(private readonly inboxService: InboxService) {}
 
   @RabbitSubscribe({ name: 'paymentStatusRequests' })
-  async accept(event: PaymentWebhookEvent): Promise<void | Nack> {
+  async accept(event: MainToPaymentsEvent): Promise<void | Nack> {
     this.logger.log(
-      `Received payment status request event: eventId=${event?.eventId}, externalPaymentId=${event?.data?.externalPaymentId}`,
+      `Received payment event: eventId=${event?.eventId}, type=${event?.type}`,
     );
     try {
       await this.inboxService.accept(event);

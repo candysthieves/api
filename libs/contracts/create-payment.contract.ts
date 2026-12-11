@@ -8,6 +8,10 @@ export class CreatePaymentContract {
   @IsNotEmpty()
   userId: string;
 
+  @IsString()
+  @IsNotEmpty()
+  userName: string;
+
   @IsInt()
   @Min(1)
   tariffId: number;

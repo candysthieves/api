@@ -73,4 +73,5 @@ export enum ErrorStatus {
 
   // Admin
   ADMIN_INVALID_CREDENTIALS = 98,
+  INVALID_PERMISSIONS = 99,
 }

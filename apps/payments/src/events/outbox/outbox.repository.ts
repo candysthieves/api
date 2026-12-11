@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { sql, type Kysely, type Updateable } from 'kysely';
 import type {
   PaymentNotificationEvent,
-  PaymentResultEvent,
+  PaymentsToMainEvent,
 } from '@libs/contracts';
 import { KYSELY_CLICKHOUSE } from '../../database/database.constants.js';
 import { executeMutation } from '../../database/execute-mutation.js';
@@ -18,7 +18,7 @@ export class OutboxRepository {
   ) {}
 
   async save(
-    event: PaymentResultEvent | PaymentNotificationEvent,
+    event: PaymentsToMainEvent | PaymentNotificationEvent,
   ): Promise<void> {
     const existing = await this.db
       .selectFrom('paymentOutbox')

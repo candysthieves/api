@@ -12,9 +12,11 @@ jest.mock(
 );
 
 import { InboxService } from './inbox.service.js';
+import { PubSub } from 'graphql-subscriptions';
 import { SseService } from '../../sse/sse.service.js';
 import { UsersService } from '../../../modules/user-accounts/application/services/users.service.js';
 import type { InboxEvent } from '../../../generated/prisma/client.js';
+import { PAYMENTS_CHANGED_EVENT } from '../admin-payments-events.constants.js';
 
 describe('InboxService payment completion', () => {
   const paymentId = 'fb79ce65-2c9e-401d-9554-0328ed13d155';
@@ -23,6 +25,7 @@ describe('InboxService payment completion', () => {
   let event: Partial<InboxEvent>;
   let inbox: InboxService;
   let sse: SseService;
+  let publishAdminPayments: jest.SpyInstance<Promise<void>, [string, unknown]>;
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -39,12 +42,15 @@ describe('InboxService payment completion', () => {
       run: (_table: string, handle: (event: InboxEvent) => Promise<void>) =>
         handle(event as InboxEvent),
     };
+    const paymentsPubSub = new PubSub();
+    publishAdminPayments = jest.spyOn(paymentsPubSub, 'publish');
     inbox = new InboxService(
       {} as ConstructorParameters<typeof InboxService>[0],
       sse,
       events as unknown as ConstructorParameters<typeof InboxService>[2],
       posts as unknown as ConstructorParameters<typeof InboxService>[3],
       users,
+      paymentsPubSub,
     );
   });
 
@@ -71,6 +77,7 @@ describe('InboxService payment completion', () => {
         data: { userId: '42', paymentStatus: 'completed' },
       },
     ]);
+    expect(publishAdminPayments).not.toHaveBeenCalled();
     subscription.unsubscribe();
   });
 
@@ -91,7 +98,20 @@ describe('InboxService payment completion', () => {
       },
     ]);
     expect(repository.update).not.toHaveBeenCalled();
+    expect(publishAdminPayments).not.toHaveBeenCalled();
     subscription.unsubscribe();
+  });
+
+  it('refreshes the admin payments page only on its dedicated event', async () => {
+    event = { type: 'admin.payments.changed', data: {} };
+
+    await inbox.processPending();
+
+    expect(publishAdminPayments).toHaveBeenCalledWith(
+      PAYMENTS_CHANGED_EVENT,
+      {},
+    );
+    expect(repository.update).not.toHaveBeenCalled();
   });
 
   it('does not emit success if updating the user fails', async () => {

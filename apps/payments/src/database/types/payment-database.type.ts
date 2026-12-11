@@ -23,6 +23,7 @@ export interface PaymentsTable {
   id: Generated<string>;
   provider: PaymentProvider;
   userId: string;
+  userName: string;
   externalPaymentId: string | null;
   /** Tariff price in USD cents. */
   amount: number;

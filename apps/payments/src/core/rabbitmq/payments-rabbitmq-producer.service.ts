@@ -4,7 +4,7 @@ import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import type { ChannelWrapper } from 'amqp-connection-manager';
 import type {
   PaymentNotificationEvent,
-  PaymentResultEvent,
+  PaymentsToMainEvent,
 } from '@libs/contracts';
 
 @Injectable()
@@ -14,8 +14,9 @@ export class PaymentsRabbitMqProducerService {
     private readonly config: ConfigService,
   ) {}
 
-  async publishPaymentResult(event: PaymentResultEvent): Promise<void> {
-    if (!this.connection.connected) throw new Error('TRANSPORT_UNAVAILABLE');
+  async publishPaymentResult(event: PaymentsToMainEvent): Promise<void> {
+    const isConnected = this.connection.connected;
+    if (!isConnected) throw new Error('TRANSPORT_UNAVAILABLE');
     const options: NonNullable<Parameters<ChannelWrapper['publish']>[3]> = {
       persistent: true,
       messageId: event.eventId,
@@ -33,7 +34,8 @@ export class PaymentsRabbitMqProducerService {
   async publishNotificationEvent(
     event: PaymentNotificationEvent,
   ): Promise<void> {
-    if (!this.connection.connected) throw new Error('TRANSPORT_UNAVAILABLE');
+    const isConnected = this.connection.connected;
+    if (!isConnected) throw new Error('TRANSPORT_UNAVAILABLE');
     const options: NonNullable<Parameters<ChannelWrapper['publish']>[3]> = {
       persistent: true,
       messageId: event.eventId,

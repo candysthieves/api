@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import type {
   PaymentNotificationEvent,
-  PaymentResultEvent,
+  PaymentsToMainEvent,
 } from '@libs/contracts';
 import { OutboxRepository } from './outbox.repository.js';
 import { PaymentsRabbitMqProducerService } from '../../core/rabbitmq/payments-rabbitmq-producer.service.js';
@@ -14,7 +14,7 @@ export class OutboxService {
     private readonly producer: PaymentsRabbitMqProducerService,
   ) {}
 
-  save(event: PaymentResultEvent | PaymentNotificationEvent): Promise<void> {
+  save(event: PaymentsToMainEvent | PaymentNotificationEvent): Promise<void> {
     return this.outboxRepository.save(event);
   }
 
@@ -27,7 +27,7 @@ export class OutboxService {
         await this.outboxRepository.markProcessing(record, attempts);
         try {
           const event = JSON.parse(record.data!) as
-            PaymentResultEvent | PaymentNotificationEvent;
+            PaymentsToMainEvent | PaymentNotificationEvent;
 
           if (event.consumer === 'NOTIFICATIONS') {
             await this.producer.publishNotificationEvent(event);

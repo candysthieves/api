@@ -5,41 +5,59 @@ import type { ImageInputEvent } from '../../../../../libs/contracts/index.js';
 import type { AvatarImageInputEvent } from '../../../../../libs/contracts/index.js';
 import { Injectable } from '@nestjs/common';
 import { firstValueFrom, from, timeout } from 'rxjs';
-import type { PaymentWebhookEvent } from '@libs/contracts';
+import type {
+  MainToPaymentsEvent,
+  PaymentUserNameChangedEvent,
+  PaymentWebhookEvent,
+} from '@libs/contracts';
 
 @Injectable()
 export class MainRabbitMqProducerService {
   constructor(
-    private readonly connection: AmqpConnection,
-    private readonly config: ConfigService,
+    private readonly amqpConnection: AmqpConnection,
+    private readonly configService: ConfigService,
   ) {}
 
-  async publishPaymentWebhook(event: PaymentWebhookEvent): Promise<void> {
-    if (!this.connection.connected) throw new Error('TRANSPORT_UNAVAILABLE');
+  publishPaymentWebhook(event: PaymentWebhookEvent): Promise<void> {
+    return this.publishPaymentsEvent(event);
+  }
+
+  publishPaymentUsernameChanged(
+    event: PaymentUserNameChangedEvent,
+  ): Promise<void> {
+    return this.publishPaymentsEvent(event);
+  }
+
+  private async publishPaymentsEvent(
+    event: MainToPaymentsEvent,
+  ): Promise<void> {
+    const isConnected = this.amqpConnection.connected;
+    if (!isConnected) throw new Error('TRANSPORT_UNAVAILABLE');
     const options: NonNullable<Parameters<ChannelWrapper['publish']>[3]> = {
       persistent: true,
       messageId: event.eventId,
       type: event.type,
       timeout: 10_000,
     };
-    await this.connection.publish(
+    await this.amqpConnection.publish(
       '',
-      this.config.getOrThrow<string>('RABBITMQ_MAIN_TO_PAYMENTS_QUEUE'),
+      this.configService.getOrThrow<string>('RABBITMQ_MAIN_TO_PAYMENTS_QUEUE'),
       event,
       options,
     );
   }
 
   async checkConnection(): Promise<boolean> {
-    if (!this.connection.connected) return false;
-    const channel = this.connection.managedConnection.createChannel();
+    const isConnected = this.amqpConnection.connected;
+    if (!isConnected) return false;
+    const channel = this.amqpConnection.managedConnection.createChannel();
     try {
       await firstValueFrom(
         from(
           (async () => {
             await channel.waitForConnect();
             await channel.checkQueue(
-              `${this.config.getOrThrow<string>('RABBITMQ_FILES_TO_MAIN_QUEUE')}.post-images.results`,
+              `${this.configService.getOrThrow<string>('RABBITMQ_FILES_TO_MAIN_QUEUE')}.post-images.results`,
             );
           })(),
         ).pipe(timeout(10_000)),
@@ -53,7 +71,8 @@ export class MainRabbitMqProducerService {
   }
 
   async publishImage(event: ImageInputEvent): Promise<void> {
-    if (!this.connection.connected) throw new Error('TRANSPORT_UNAVAILABLE');
+    const isConnected = this.amqpConnection.connected;
+    if (!isConnected) throw new Error('TRANSPORT_UNAVAILABLE');
     const options: NonNullable<Parameters<ChannelWrapper['publish']>[3]> = {
       persistent: true,
       timeout: 10_000,
@@ -67,19 +86,20 @@ export class MainRabbitMqProducerService {
         size: event.size,
       },
     };
-    await this.connection.publish(
+    await this.amqpConnection.publish(
       '',
-      `${this.config.getOrThrow<string>('RABBITMQ_MAIN_TO_FILES_QUEUE')}.post-images`,
+      `${this.configService.getOrThrow<string>('RABBITMQ_MAIN_TO_FILES_QUEUE')}.post-images`,
       event.body,
       options,
     );
   }
 
   async publishAvatarImage(event: AvatarImageInputEvent): Promise<void> {
-    if (!this.connection.connected) throw new Error('TRANSPORT_UNAVAILABLE');
-    await this.connection.publish(
+    const isConnected = this.amqpConnection.connected;
+    if (!isConnected) throw new Error('TRANSPORT_UNAVAILABLE');
+    await this.amqpConnection.publish(
       '',
-      `${this.config.getOrThrow<string>('RABBITMQ_MAIN_TO_FILES_QUEUE')}.avatar-images`,
+      `${this.configService.getOrThrow<string>('RABBITMQ_MAIN_TO_FILES_QUEUE')}.avatar-images`,
       event.body,
       {
         persistent: true,

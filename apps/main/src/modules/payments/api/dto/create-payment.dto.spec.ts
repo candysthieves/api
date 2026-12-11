@@ -34,6 +34,7 @@ describe('Numeric tariff ID validation', () => {
     (Dto) => {
       const dto = Object.assign(new Dto(), {
         userId: '42',
+        userName: 'Ana',
         tariffId: 1,
         provider: 'YOOKASSA',
       });
@@ -47,6 +48,7 @@ describe('Numeric tariff ID validation', () => {
       for (const Dto of [CreatePaymentDto, CreatePaymentContract]) {
         const dto = Object.assign(new Dto(), {
           userId: '42',
+          userName: 'Ana',
           tariffId,
           provider: 'YOOKASSA',
         });
@@ -56,4 +58,19 @@ describe('Numeric tariff ID validation', () => {
       }
     },
   );
+});
+
+describe('CreatePaymentContract username validation', () => {
+  it.each([undefined, null, '', 42])('rejects userName %p', (userName) => {
+    const contract = Object.assign(new CreatePaymentContract(), {
+      userId: '42',
+      userName,
+      tariffId: 1,
+      provider: 'YOOKASSA',
+    });
+
+    expect(validateSync(contract).map(({ property }) => property)).toEqual([
+      'userName',
+    ]);
+  });
 });
