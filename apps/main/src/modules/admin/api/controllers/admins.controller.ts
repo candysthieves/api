@@ -1,13 +1,7 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
-import {
-  ApiBearerAuth,
-  ApiForbiddenResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiGetAdmins } from '../../../../core/swagger/admin-dto/get-admins.swagger.js';
 import { GetAdminsQuery } from '../../application/query-handler/admins/get-admins.query-handler.js';
 import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { GetAdminsQueryDto } from '../dto/get-admins-query.dto.js';
@@ -24,12 +18,7 @@ export class AdminsController {
   constructor(private readonly queryBus: QueryBus) {}
 
   @Get()
-  @ApiOperation({
-    summary: 'Получить список админов и модераторов с фильтром по статусу',
-  })
-  @ApiOkResponse({ type: [AdminUserViewType] })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiForbiddenResponse({ description: 'Forbidden' })
+  @ApiGetAdmins()
   async getAdmins(
     @Query() query: GetAdminsQueryDto,
   ): Promise<AdminUserViewType[]> {
