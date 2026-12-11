@@ -21,6 +21,8 @@ import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { PermissionsGuard } from '../guards/permissions.guard.js';
 import { AdminGuard } from '../guards/admin.guard.js';
 import { BanUserDto } from '../dto/ban-user.dto.js';
+import { UpdateUserVerificationDto } from '../dto/update-user-verification.dto.js';
+import { UpdateUserVerificationCommand } from '../../application/use-cases/update-user-verification.usecase.js';
 import { BanUserCommand } from '../../../user-accounts/application/use-cases/users-use-cases/ban-user.usecase.js';
 import { UnbanUserCommand } from '../../../user-accounts/application/use-cases/users-use-cases/unban-user.usecase.js';
 import {
@@ -54,6 +56,18 @@ export class AdminUsersController {
   async unbanUser(@Param() { userId }: UserIdParamsDto): Promise<void> {
     await this.commandBus.execute<UnbanUserCommand, void>(
       new UnbanUserCommand(userId),
+    );
+  }
+
+  @Patch(':userId/verification')
+  @Permissions('verification:approve')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async updateVerification(
+    @Param() { userId }: UserIdParamsDto,
+    @Body() dto: UpdateUserVerificationDto,
+  ): Promise<void> {
+    await this.commandBus.execute<UpdateUserVerificationCommand, void>(
+      new UpdateUserVerificationCommand(userId, dto.isVerified),
     );
   }
 

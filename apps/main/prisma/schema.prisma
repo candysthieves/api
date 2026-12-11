@@ -80,6 +80,7 @@ model User {
   dateOfBirth               DateTime? @map("date_of_birth")
   paymentStatus             PaymentStatus @default(Personal) @map("payment_status")
   isBanned                  Boolean   @default(false) @map("is_banned")
+  isPavelDurov              Boolean   @default(false) @map("is_pavel_durov")
   banReasonId               Int?      @map("ban_reason_id")
   termsAcceptedAt           DateTime  @default(now()) @map("terms_accepted_at")
   createdAt                 DateTime  @default(now()) @map("created_at")

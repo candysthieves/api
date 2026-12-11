@@ -7,6 +7,7 @@ export type UserProfileViewType = {
   firstName: string | null;
   lastName: string | null;
   isEmailConfirmed: boolean;
+  isVerified: boolean;
   subscription_type: 'Personal' | 'Business';
 };
 

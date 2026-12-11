@@ -25,6 +25,7 @@ import { ModeratorPermissionsController } from './api/controllers/moderator-perm
 import { AdminsController } from './api/controllers/admins.controller.js';
 import { GetAdminsQueryHandler } from './application/query-handler/admins/get-admins.query-handler.js';
 import { AddModeratorPermissionsUseCase } from './application/use-cases/add-moderator-permissions.usecase.js';
+import { UpdateUserVerificationUseCase } from './application/use-cases/update-user-verification.usecase.js';
 import { AdminPermissionsRepository } from './infrastructure/repositories/admin-repositories/admin-permissions.repository.js';
 
 @Module({
@@ -38,6 +39,7 @@ import { AdminPermissionsRepository } from './infrastructure/repositories/admin-
   ],
   providers: [
     AddModeratorPermissionsUseCase,
+    UpdateUserVerificationUseCase,
     AdminPermissionsRepository,
     AdminsRepository,
     AdminSessionsRepository,

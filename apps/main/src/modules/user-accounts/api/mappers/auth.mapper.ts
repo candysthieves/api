@@ -17,6 +17,7 @@ export class AuthMapper {
       firstName: user.firstName,
       lastName: user.lastName,
       isEmailConfirmed: user.isEmailConfirmed,
+      isVerified: user.isPavelDurov,
       subscription_type: user.paymentStatus,
     };
   }
