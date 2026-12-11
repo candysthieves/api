@@ -22,6 +22,8 @@ import { GetUsersForGraphQLQueryHandler } from './application/query-handler/user
 import { GetUserPaymentsForGraphQLQueryHandler } from './application/query-handler/users/get-user-payments-for-graphql.query-handler.js';
 import { GetPostsForGraphQLQueryHandler } from './application/query-handler/posts/get-posts-for-graphql.query-handler.js';
 import { ModeratorPermissionsController } from './api/controllers/moderator-permissions.controller.js';
+import { AdminsController } from './api/controllers/admins.controller.js';
+import { GetAdminsQueryHandler } from './application/query-handler/admins/get-admins.query-handler.js';
 import { AddModeratorPermissionsUseCase } from './application/use-cases/add-moderator-permissions.usecase.js';
 import { AdminPermissionsRepository } from './infrastructure/repositories/admin-repositories/admin-permissions.repository.js';
 
@@ -32,6 +34,7 @@ import { AdminPermissionsRepository } from './infrastructure/repositories/admin-
     AdminPermissionsController,
     AdminUsersController,
     ModeratorPermissionsController,
+    AdminsController,
   ],
   providers: [
     AddModeratorPermissionsUseCase,
@@ -54,6 +57,7 @@ import { AdminPermissionsRepository } from './infrastructure/repositories/admin-
     GetUsersForGraphQLQueryHandler,
     GetUserPaymentsForGraphQLQueryHandler,
     GetPostsForGraphQLQueryHandler,
+    GetAdminsQueryHandler,
   ],
 })
 export class AdminModule {}

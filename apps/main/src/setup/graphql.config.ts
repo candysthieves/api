@@ -24,6 +24,7 @@ export const graphqlConfig: ApolloDriverConfig = {
   autoSchemaFile: join(process.cwd(), 'apps/main/schema.gql'),
   sortSchema: true,
   playground: true,
+  introspection: true,
   path: '/graphql',
   subscriptions: {
     'graphql-ws': true,
