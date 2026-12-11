@@ -1,3 +1,5 @@
+import type { AdminUserStatus } from '../../../../../generated/prisma/client.js';
+
 export type UserProfileViewType = {
   id: string;
   email: string;
@@ -11,6 +13,7 @@ export type UserProfileViewType = {
 export type AdminProfileViewType = {
   id: string;
   email: string;
+  status: AdminUserStatus;
   createdAt: Date;
   permissions: string[];
 };

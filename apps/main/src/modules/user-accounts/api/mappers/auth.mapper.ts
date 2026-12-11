@@ -1,4 +1,8 @@
-import { AdminUser, User } from '../../../../generated/prisma/client.js';
+import {
+  AdminUser,
+  AdminUserStatus,
+  User,
+} from '../../../../generated/prisma/client.js';
 import {
   AdminProfileViewType,
   UserProfileViewType,
@@ -20,12 +24,14 @@ export class AuthMapper {
   static toAdminProfileView(Admin: {
     id: number;
     email: string;
+    status: AdminUserStatus;
     createdAt: Date;
     permissions: { permission: { code: string } }[];
   }): AdminProfileViewType {
     return {
       id: String(Admin.id),
       email: Admin.email,
+      status: Admin.status,
       createdAt: Admin.createdAt,
       permissions: Admin.permissions.map((p) => p.permission.code),
     };
