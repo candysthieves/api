@@ -2,14 +2,15 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   Patch,
   UseGuards,
 } from '@nestjs/common';
-import { CommandBus } from '@nestjs/cqrs';
-import { ApiTags } from '@nestjs/swagger';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserIdParamsDto } from '../../../user-accounts/api/dto/users/user-id-params.dto.js';
 import {
   ApiDeleteAllUsers,
@@ -23,6 +24,8 @@ import { AdminGuard } from '../guards/admin.guard.js';
 import { BanUserDto } from '../dto/ban-user.dto.js';
 import { UpdateUserVerificationDto } from '../dto/update-user-verification.dto.js';
 import { UpdateUserVerificationCommand } from '../../application/use-cases/update-user-verification.usecase.js';
+import { GetBanReasonsQuery } from '../../application/query-handler/users/get-ban-reasons.query-handler.js';
+import { BanReasonViewType } from '../view-types/ban-reason-view.type.js';
 import { BanUserCommand } from '../../../user-accounts/application/use-cases/users-use-cases/ban-user.usecase.js';
 import { UnbanUserCommand } from '../../../user-accounts/application/use-cases/users-use-cases/unban-user.usecase.js';
 import {
@@ -34,7 +37,20 @@ import {
 @UseGuards(AdminGuard, PermissionsGuard)
 @Controller('admin/users')
 export class AdminUsersController {
-  constructor(private readonly commandBus: CommandBus) {}
+  constructor(
+    private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
+  ) {}
+
+  @Get('ban-reasons')
+  @Permissions('users:block')
+  @ApiOperation({ summary: 'Получить список всех причин бана' })
+  @ApiOkResponse({ type: [BanReasonViewType] })
+  async getBanReasons(): Promise<BanReasonViewType[]> {
+    return this.queryBus.execute<GetBanReasonsQuery, BanReasonViewType[]>(
+      new GetBanReasonsQuery(),
+    );
+  }
 
   @Patch(':userId/ban')
   @Permissions('users:block')

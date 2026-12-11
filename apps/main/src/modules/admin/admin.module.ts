@@ -14,6 +14,7 @@ import { AdminLogoutUseCase } from './application/use-cases/auth-use-cases/admin
 import { AdminRefreshTokenUseCase } from './application/use-cases/auth-use-cases/admin-refresh-token.usecase.js';
 import { AdminSessionsRepository } from './infrastructure/repositories/admin-repositories/admin-sessions.repository.js';
 import { AdminsRepository } from './infrastructure/repositories/admin-repositories/admins.repository.js';
+import { BanReasonsRepository } from './infrastructure/repositories/admin-repositories/ban-reasons.repository.js';
 import { UsersResolver } from './api/resolvers/users.resolver.js';
 import { PostsResolver } from './api/resolvers/posts.resolver.js';
 import { UserLoadersService } from './application/loaders/user-loaders.service.js';
@@ -24,6 +25,7 @@ import { GetPostsForGraphQLQueryHandler } from './application/query-handler/post
 import { ModeratorPermissionsController } from './api/controllers/moderator-permissions.controller.js';
 import { AdminsController } from './api/controllers/admins.controller.js';
 import { GetAdminsQueryHandler } from './application/query-handler/admins/get-admins.query-handler.js';
+import { GetBanReasonsQueryHandler } from './application/query-handler/users/get-ban-reasons.query-handler.js';
 import { AddModeratorPermissionsUseCase } from './application/use-cases/add-moderator-permissions.usecase.js';
 import { UpdateUserVerificationUseCase } from './application/use-cases/update-user-verification.usecase.js';
 import { AdminPermissionsRepository } from './infrastructure/repositories/admin-repositories/admin-permissions.repository.js';
@@ -42,6 +44,7 @@ import { AdminPermissionsRepository } from './infrastructure/repositories/admin-
     UpdateUserVerificationUseCase,
     AdminPermissionsRepository,
     AdminsRepository,
+    BanReasonsRepository,
     AdminSessionsRepository,
     AdminAuthSessionService,
     AdminLoginUseCase,
@@ -60,6 +63,7 @@ import { AdminPermissionsRepository } from './infrastructure/repositories/admin-
     GetUserPaymentsForGraphQLQueryHandler,
     GetPostsForGraphQLQueryHandler,
     GetAdminsQueryHandler,
+    GetBanReasonsQueryHandler,
   ],
 })
 export class AdminModule {}

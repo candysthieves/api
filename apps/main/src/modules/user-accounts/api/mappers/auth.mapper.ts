@@ -1,15 +1,13 @@
-import {
-  AdminUser,
-  AdminUserStatus,
-  User,
-} from '../../../../generated/prisma/client.js';
+import { AdminUserStatus, User } from '../../../../generated/prisma/client.js';
 import {
   AdminProfileViewType,
   UserProfileViewType,
 } from '../view-types/auth/profile-view.type.js';
 
 export class AuthMapper {
-  static toProfileView(user: User): UserProfileViewType {
+  static toProfileView(
+    user: User & { banReason?: { name: string } | null },
+  ): UserProfileViewType {
     return {
       id: String(user.id),
       email: user.email,
@@ -18,6 +16,8 @@ export class AuthMapper {
       lastName: user.lastName,
       isEmailConfirmed: user.isEmailConfirmed,
       isVerified: user.isPavelDurov,
+      isBanned: user.isBanned,
+      banReason: user.banReason?.name ?? null,
       subscription_type: user.paymentStatus,
     };
   }

@@ -8,6 +8,8 @@ export type UserProfileViewType = {
   lastName: string | null;
   isEmailConfirmed: boolean;
   isVerified: boolean;
+  isBanned: boolean;
+  banReason: string | null;
   subscription_type: 'Personal' | 'Business';
 };
 
