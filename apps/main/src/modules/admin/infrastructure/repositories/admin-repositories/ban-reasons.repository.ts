@@ -4,10 +4,10 @@ import type { BanReasonViewType } from '../../../api/view-types/ban-reason-view.
 
 @Injectable()
 export class BanReasonsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   async findAll(): Promise<BanReasonViewType[]> {
-    return this.prisma.banReason.findMany({
+    return this.prismaService.banReason.findMany({
       orderBy: { id: 'asc' },
       select: {
         id: true,

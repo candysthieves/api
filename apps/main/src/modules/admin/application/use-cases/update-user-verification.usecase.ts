@@ -15,10 +15,10 @@ export class UpdateUserVerificationUseCase implements ICommandHandler<
   UpdateUserVerificationCommand,
   void
 > {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prismaService: PrismaService) {}
 
   async execute(command: UpdateUserVerificationCommand): Promise<void> {
-    const user = await this.prisma.user.findUnique({
+    const user = await this.prismaService.user.findUnique({
       where: { id: command.userId },
       select: { id: true },
     });
@@ -31,7 +31,7 @@ export class UpdateUserVerificationUseCase implements ICommandHandler<
       );
     }
 
-    await this.prisma.user.update({
+    await this.prismaService.user.update({
       where: { id: command.userId },
       data: { isPavelDurov: command.isVerified },
     });
