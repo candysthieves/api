@@ -10,7 +10,7 @@ import { PermissionsGuard } from '../guards/permissions.guard.js';
 import { AdminUserViewType } from '../view-types/admin-user-view.type.js';
 
 @ApiTags('Admins')
-@ApiBearerAuth()
+@ApiBearerAuth('accessToken')
 @UseGuards(AdminGuard, PermissionsGuard)
 @Permissions('X')
 @Controller('admin/admins')
