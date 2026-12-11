@@ -10,29 +10,32 @@ export class PermissionsGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const requiredPermissions = this.reflector.getAllAndOverride<string[]>(
-      PERMISSIONS_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    const requiredPermissions =
+      this.reflector.getAllAndOverride<string[]>(PERMISSIONS_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? [];
 
-    if (!requiredPermissions || requiredPermissions.length === 0) {
+    const noPermissionsRequired = requiredPermissions.length === 0;
+    if (noPermissionsRequired) {
       return true;
     }
 
     const request = getAdminRequest(context);
     const adminPermissions = request.admin?.permissions ?? [];
 
-    if (adminPermissions.includes('X')) {
+    const hasFullAccess = adminPermissions.includes('X');
+    if (hasFullAccess) {
       return true;
     }
 
-    const hasAllPermissions = requiredPermissions.every((permission) =>
-      adminPermissions.includes(permission),
+    const lacksRequiredPermissions = requiredPermissions.some(
+      (permission) => !adminPermissions.includes(permission),
     );
 
-    if (!hasAllPermissions) {
+    if (lacksRequiredPermissions) {
       DomainExceptions.forbidden(
-        ErrorStatus.SESSION_ACCESS_FORBIDDEN,
+        ErrorStatus.INVALID_PERMISSIONS,
         'permissions',
         'Insufficient permissions',
       );

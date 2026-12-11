@@ -94,6 +94,7 @@ describe('PaymentStatusService', () => {
       id: 'local-id',
       externalPaymentId: 'external-id',
       userId: '42',
+      userName: 'Ana',
       provider: 'YOOKASSA',
       status: 'pending',
       amount: 100,

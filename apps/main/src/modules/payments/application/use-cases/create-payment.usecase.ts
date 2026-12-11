@@ -9,6 +9,7 @@ import { PaymentViewType } from '../../api/view-types/payment-view.type.js';
 import { type PaymentProvider } from '@libs/contracts';
 import { DomainExceptions } from '../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../core/exceptions/domain-exception-code.js';
+import { UsersQueryRepository } from '../../../user-accounts/infrastructure/repositories/user-repositories/users.query.repository.js';
 
 export class CreatePaymentCommand {
   constructor(
@@ -23,18 +24,26 @@ export class CreatePaymentUseCase implements ICommandHandler<
   CreatePaymentCommand,
   PaymentViewType
 > {
-  constructor(private readonly paymentsTcpService: PaymentsTcpService) {}
+  constructor(
+    private readonly paymentsTcpService: PaymentsTcpService,
+    private readonly usersQueryRepository: UsersQueryRepository,
+  ) {}
 
   async execute(command: CreatePaymentCommand): Promise<PaymentViewType> {
+    const { username } = await this.usersQueryRepository.findByIdOrNotFound(
+      Number(command.userId),
+    );
     const response: RpcResponse<PaymentResult> =
       await this.paymentsTcpService.createPayment({
         userId: command.userId,
+        userName: username,
         tariffId: command.tariffId,
         provider: command.paymentProvider,
       });
 
-    if (response.error || !response.data) {
-      const error = response.error;
+    const { data, error } = response;
+    const hasPaymentData = !error && !!data;
+    if (!hasPaymentData) {
       const field = error?.errors?.[0]?.field ?? 'payment';
       const message = error?.errors?.[0]?.message ?? 'Payment creation failed';
 
@@ -51,8 +60,10 @@ export class CreatePaymentUseCase implements ICommandHandler<
       }
 
       if (error?.code === 'VALIDATION_ERROR') {
-        if (error.errors?.length) {
-          DomainExceptions.validation(error.errors);
+        const validationErrors = error.errors;
+        const hasValidationErrors = !!validationErrors?.length;
+        if (hasValidationErrors) {
+          DomainExceptions.validation(validationErrors);
         }
         DomainExceptions.badRequest(
           ErrorStatus.VALIDATION_ERROR,
@@ -68,6 +79,6 @@ export class CreatePaymentUseCase implements ICommandHandler<
       );
     }
 
-    return PaymentsMapper.toView(response.data);
+    return PaymentsMapper.toView(data);
   }
 }

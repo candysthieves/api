@@ -7,6 +7,8 @@ import type {
   SubscriptionTypeName,
   SubscriptionHistoryContract,
   GetSubscriptionHistoryContract,
+  GetAdminPaymentsContract,
+  AdminPaymentsPageContract,
 } from '@libs/contracts';
 
 export type PaymentTariff = {
@@ -43,23 +45,22 @@ export class PaymentsTcpService {
   ) {}
 
   async getTariffs(type: SubscriptionTypeName): Promise<PaymentTariff[]> {
-    const result = await lastValueFrom(
+    const { data, error } = await lastValueFrom(
       this.paymentsClient
         .send<RpcResponse<PaymentTariff[]>>({ cmd: 'get-tariffs' }, { type })
         .pipe(timeout(10_000)),
     );
 
-    if (result.error || !result.data) {
-      throw new Error(
-        result.error?.errors?.[0]?.message ?? 'Failed to get tariffs',
-      );
+    const isInvalidResponse = error != null || data == null;
+    if (isInvalidResponse) {
+      throw new Error(error?.errors?.[0]?.message ?? 'Failed to get tariffs');
     }
 
-    return result.data;
+    return data;
   }
 
   async getSubscriptionTypes(): Promise<SubscriptionTypeContract[]> {
-    const result = await lastValueFrom(
+    const { data, error } = await lastValueFrom(
       this.paymentsClient
         .send<RpcResponse<SubscriptionTypeContract[]>>(
           { cmd: 'get-subscription-types' },
@@ -68,14 +69,14 @@ export class PaymentsTcpService {
         .pipe(timeout(10_000)),
     );
 
-    if (result.error || !result.data) {
+    const isInvalidResponse = error != null || data == null;
+    if (isInvalidResponse) {
       throw new Error(
-        result.error?.errors?.[0]?.message ??
-          'Failed to get subscription types',
+        error?.errors?.[0]?.message ?? 'Failed to get subscription types',
       );
     }
 
-    return result.data;
+    return data;
   }
 
   createPayment(
@@ -103,6 +104,19 @@ export class PaymentsTcpService {
       this.paymentsClient
         .send<RpcResponse<SubscriptionHistoryContract>>(
           { cmd: 'get-subscription-history' },
+          payload,
+        )
+        .pipe(timeout(10_000)),
+    );
+  }
+
+  getAdminPayments(
+    payload: GetAdminPaymentsContract,
+  ): Promise<RpcResponse<AdminPaymentsPageContract>> {
+    return lastValueFrom(
+      this.paymentsClient
+        .send<RpcResponse<AdminPaymentsPageContract>>(
+          { cmd: 'get-admin-payments' },
           payload,
         )
         .pipe(timeout(10_000)),

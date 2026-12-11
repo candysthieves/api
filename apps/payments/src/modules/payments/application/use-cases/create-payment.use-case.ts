@@ -17,6 +17,7 @@ export class CreatePaymentCommand {
     public readonly userId: string,
     public readonly tariffId: number,
     public readonly provider: PaymentProvider,
+    public readonly userName: string,
   ) {}
 }
 
@@ -36,6 +37,7 @@ export class CreatePaymentUseCase implements ICommandHandler<
     userId,
     tariffId,
     provider,
+    userName,
   }: CreatePaymentCommand): Promise<PaymentViewType> {
     const latest = await this.subscriptionsRepository.findLatest(userId);
     if (latest?.status === 'Processing') {
@@ -82,6 +84,7 @@ export class CreatePaymentUseCase implements ICommandHandler<
       provider,
       externalPaymentId,
       Number(tariff.price),
+      userName,
       paymentId,
     );
     await this.paymentsRepository.create(payment);

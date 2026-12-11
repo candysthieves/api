@@ -11,6 +11,7 @@ import { SseController } from './sse/sse.controller.js';
 import { SseService } from './sse/sse.service.js';
 import { PubSub } from 'graphql-subscriptions';
 import { POSTS_PUB_SUB } from '../modules/admin/api/resolvers/posts.resolver.js';
+import { PAYMENTS_PUB_SUB } from './events/admin-payments-events.constants.js';
 
 //глобальный модуль для провайдеров и модулей необходимых во всех частях приложения (например LoggerService, CqrsModule, etc...)
 @Global()
@@ -26,6 +27,10 @@ import { POSTS_PUB_SUB } from '../modules/admin/api/resolvers/posts.resolver.js'
     RecaptchaAdapter,
     SseService,
     {
+      provide: PAYMENTS_PUB_SUB,
+      useValue: new PubSub(),
+    },
+    {
       provide: POSTS_PUB_SUB,
       useValue: new PubSub(),
     },
@@ -39,6 +44,7 @@ import { POSTS_PUB_SUB } from '../modules/admin/api/resolvers/posts.resolver.js'
     EmailAdapter,
     RecaptchaAdapter,
     SseService,
+    PAYMENTS_PUB_SUB,
     POSTS_PUB_SUB,
   ],
 })

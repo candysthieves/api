@@ -29,9 +29,12 @@ import { GetBanReasonsQueryHandler } from './application/query-handler/users/get
 import { AddModeratorPermissionsUseCase } from './application/use-cases/add-moderator-permissions.usecase.js';
 import { UpdateUserVerificationUseCase } from './application/use-cases/update-user-verification.usecase.js';
 import { AdminPermissionsRepository } from './infrastructure/repositories/admin-repositories/admin-permissions.repository.js';
+import { PaymentsModule } from '../payments/payments.module.js';
+import { PaymentsResolver } from './api/resolvers/payments.resolver.js';
+import { GetAdminPaymentsQueryHandler } from './application/query-handler/payments/get-admin-payments.query-handler.js';
 
 @Module({
-  imports: [UserAccountsModule],
+  imports: [UserAccountsModule, PaymentsModule],
   controllers: [
     AdminAuthController,
     AdminPermissionsController,
@@ -57,10 +60,12 @@ import { AdminPermissionsRepository } from './infrastructure/repositories/admin-
     PermissionsGuard,
     UsersResolver,
     PostsResolver,
+    PaymentsResolver,
     UserLoadersService,
     GetUserForGraphQLQueryHandler,
     GetUsersForGraphQLQueryHandler,
     GetUserPaymentsForGraphQLQueryHandler,
+    GetAdminPaymentsQueryHandler,
     GetPostsForGraphQLQueryHandler,
     GetAdminsQueryHandler,
     GetBanReasonsQueryHandler,

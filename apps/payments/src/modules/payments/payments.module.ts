@@ -26,6 +26,8 @@ import { PaymentProviderFactory } from './infrastructure/providers/payment-provi
 import { CancelSubscriptionUseCase } from './application/use-cases/cancel-subscription.use-case.js';
 import { GetCurrentSubscriptionQueryHandler } from './application/query-handler/get-current-subscription.query-handler.js';
 import { GetSubscriptionHistoryQueryHandler } from './application/query-handler/get-subscription-history.query-handler.js';
+import { GetAdminPaymentsQueryHandler } from './application/query-handler/get-admin-payments.query-handler.js';
+import { OutboxRepository } from '../../events/outbox/outbox.repository.js';
 import { RenewSubscriptionsUseCase } from './application/use-cases/renew-subscriptions.usecase.js';
 import { SubscriptionsScheduler } from './application/subscriptions.scheduler.js';
 
@@ -40,6 +42,7 @@ const queryHandlers = [
   GetSubscriptionTypesQueryHandler,
   GetCurrentSubscriptionQueryHandler,
   GetSubscriptionHistoryQueryHandler,
+  GetAdminPaymentsQueryHandler,
 ];
 
 const useCases = [
@@ -54,6 +57,7 @@ const repositories = [
   SubscriptionTypesQueryRepository,
   PaymentsRepository,
   PaymentsQueryRepository,
+  OutboxRepository,
   SubscriptionsRepository,
   BonusesRepository,
 ];

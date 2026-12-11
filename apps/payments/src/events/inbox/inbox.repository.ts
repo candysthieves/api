@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { sql, type Kysely, type Updateable } from 'kysely';
-import type { PaymentWebhookEvent } from '@libs/contracts';
+import type { MainToPaymentsEvent } from '@libs/contracts';
 import { KYSELY_CLICKHOUSE } from '../../database/database.constants.js';
 import { executeMutation } from '../../database/execute-mutation.js';
 import type { PaymentDatabase } from '../../database/types/payment-database.type.js';
@@ -12,7 +12,7 @@ export class InboxRepository {
     @Inject(KYSELY_CLICKHOUSE) private readonly db: Kysely<PaymentDatabase>,
   ) {}
 
-  async save(event: PaymentWebhookEvent): Promise<void> {
+  async save(event: MainToPaymentsEvent): Promise<void> {
     const existing = await this.db
       .selectFrom('paymentInbox')
       .select('eventId')

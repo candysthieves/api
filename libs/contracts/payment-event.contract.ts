@@ -22,3 +22,22 @@ export type PaymentCanceledEvent = {
 };
 
 export type PaymentResultEvent = PaymentCompletedEvent | PaymentCanceledEvent;
+
+export type PaymentUserNameChangedEvent = {
+  eventId: string;
+  consumer: 'PAYMENTS';
+  type: 'payment.username.changed';
+  data: { userId: string; username: string };
+};
+
+export type AdminPaymentsChangedEvent = {
+  eventId: string;
+  consumer: 'MAIN';
+  type: 'admin.payments.changed';
+  data: Record<string, never>;
+};
+
+export type MainToPaymentsEvent =
+  PaymentWebhookEvent | PaymentUserNameChangedEvent;
+export type PaymentsToMainEvent =
+  PaymentResultEvent | AdminPaymentsChangedEvent;

@@ -8,6 +8,7 @@ import { PaymentFactory } from '../factories/payment.factory.js';
 import { PaymentParamsFactory } from '../factories/payment-params.factory.js';
 import { SubscriptionExpirationService } from '../services/subscription-expiration.service.js';
 import type {
+  PaymentEntity,
   SubscriptionEntity,
   TariffEntity,
 } from '../../../../database/types/payment-database.type.js';
@@ -53,35 +54,29 @@ export class RenewSubscriptionsUseCase implements ICommandHandler<
     await this.subscriptionsRepository.updateSubscriptionsStatusToProcessing(
       subscription.id,
     );
-    const paymentMethodId = await this.getPaymentMethodId(subscription);
-    if (!paymentMethodId) return;
+    const { lastPaymentId } = subscription;
+    if (!lastPaymentId) return;
+    const previous = await this.paymentsRepository.findById(lastPaymentId);
+    const paymentMethodId = previous?.paymentMethodId;
+    const hasSavedPaymentMethod = !!previous && !!paymentMethodId;
+    if (!hasSavedPaymentMethod) return;
+    const { userName } = previous;
 
     const tariff = await this.tariffsRepository.findTariffById(
       subscription.tariffId,
     );
-    const paymentId = await this.createRenewalPayment(
-      subscription,
-      tariff,
+    const paymentId = await this.createRenewalPayment(subscription, tariff, {
       paymentMethodId,
-    );
+      userName,
+    });
     await this.chargeRenewalPayment(paymentId, tariff, paymentMethodId);
     // Final status is applied by the existing webhook/inbox flow.
-  }
-
-  private async getPaymentMethodId(
-    subscription: SubscriptionEntity,
-  ): Promise<string | null> {
-    if (!subscription.lastPaymentId) return null;
-    const previousPayment = await this.paymentsRepository.findById(
-      subscription.lastPaymentId,
-    );
-    return previousPayment?.paymentMethodId ?? null;
   }
 
   private async createRenewalPayment(
     subscription: SubscriptionEntity,
     tariff: TariffEntity,
-    paymentMethodId: string,
+    previous: Pick<PaymentEntity, 'paymentMethodId' | 'userName'>,
   ): Promise<string> {
     const paymentId = randomUUID();
     const payment = PaymentFactory.create(
@@ -90,10 +85,13 @@ export class RenewSubscriptionsUseCase implements ICommandHandler<
       'YOOKASSA',
       null,
       Number(tariff.price),
+      previous.userName,
       paymentId,
     );
-    payment.paymentMethodId = paymentMethodId;
-    await this.paymentsRepository.create(payment);
+    await this.paymentsRepository.create({
+      ...payment,
+      paymentMethodId: previous.paymentMethodId,
+    });
     await this.subscriptionsRepository.addPaymentIdToSubscriptions(
       subscription.id,
       payment.id,

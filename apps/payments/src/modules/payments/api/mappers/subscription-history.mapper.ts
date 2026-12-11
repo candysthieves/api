@@ -1,7 +1,30 @@
-import type { SubscriptionHistoryItemContract } from '@libs/contracts';
-import type { SubscriptionHistoryRow } from '../../infrastructure/repositories/payments/payments.query.repository.js';
+import type {
+  AdminPaymentsPageContract,
+  GetAdminPaymentsContract,
+  SubscriptionHistoryItemContract,
+} from '@libs/contracts';
+import type {
+  AdminPaymentRow,
+  SubscriptionHistoryRow,
+} from '../../infrastructure/repositories/payments/payments.query.repository.js';
 
 export class SubscriptionHistoryMapper {
+  static toAdminPaymentsPage(
+    result: { items: AdminPaymentRow[]; totalCount: number },
+    pagination: Pick<GetAdminPaymentsContract, 'page' | 'pageSize'>,
+  ): AdminPaymentsPageContract {
+    return {
+      items: result.items.map((payment) => ({
+        ...this.toView(payment),
+        userId: payment.userId,
+        username: payment.username,
+      })),
+      totalCount: result.totalCount,
+      page: pagination.page,
+      pageSize: pagination.pageSize,
+    };
+  }
+
   static toView(row: SubscriptionHistoryRow): SubscriptionHistoryItemContract {
     const paymentDate =
       row.paymentDateSeconds === null

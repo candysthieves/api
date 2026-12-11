@@ -4,6 +4,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnvironment } from '../env/load-env.js';
+import {
+  backfillPaymentUsernamesFromMain,
+  type MigrationDatabase,
+} from './backfill-payment-usernames.js';
 
 loadEnvironment();
 
@@ -12,7 +16,8 @@ const username = process.env.CLICKHOUSE_USER;
 const password = process.env.CLICKHOUSE_PASSWORD;
 const database = process.env.CLICKHOUSE_DATABASE ?? 'payments';
 
-if (!username || !password) {
+const hasClickHouseCredentials = !!username && !!password;
+if (!hasClickHouseCredentials) {
   throw new Error('CLICKHOUSE_USER and CLICKHOUSE_PASSWORD are required');
 }
 
@@ -24,7 +29,7 @@ async function runMigrations() {
   console.log(`[Migrations] Database: "${database}"`);
 
   // 1. Подключаемся сразу к указанной в .env базе данных
-  const db = new Kysely<any>({
+  const db = new Kysely<MigrationDatabase>({
     dialect: new ClickhouseDialect({
       options: {
         url: host,
@@ -57,9 +62,7 @@ async function runMigrations() {
       .selectFrom('_migrations')
       .select('name')
       .execute();
-    const executed = new Set(
-      (executedRows as Array<{ name: string }>).map((r) => r.name),
-    );
+    const executed = new Set(executedRows.map(({ name }) => name));
 
     // 5. Ищем файлы миграций в папке migrations
     const migrationFiles = readdirSync(migrationsDir)
@@ -69,11 +72,15 @@ async function runMigrations() {
     let appliedCount = 0;
 
     for (const file of migrationFiles) {
-      if (executed.has(file)) {
+      const isApplied = executed.has(file);
+      if (isApplied) {
         continue;
       }
 
       console.log(`[Migrations] Running: ${file}...`);
+      if (file === '20261211120000_require_payment_user_name.sql') {
+        await backfillPaymentUsernamesFromMain(db);
+      }
       const filePath = join(migrationsDir, file);
       const sqlContent = readFileSync(filePath, 'utf-8');
 

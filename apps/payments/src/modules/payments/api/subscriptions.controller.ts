@@ -6,7 +6,10 @@ import { ObjectResult } from '../../../core/object-result.js';
 import { SubscriptionErrorCode } from '@libs/contracts';
 import { GetCurrentSubscriptionQuery } from '../application/query-handler/get-current-subscription.query-handler.js';
 import { GetSubscriptionHistoryQuery } from '../application/query-handler/get-subscription-history.query-handler.js';
+import { GetAdminPaymentsQuery } from '../application/query-handler/get-admin-payments.query-handler.js';
 import type {
+  AdminPaymentsPageContract,
+  GetAdminPaymentsContract,
   GetSubscriptionHistoryContract,
   SubscriptionHistoryContract,
 } from '@libs/contracts';
@@ -31,6 +34,17 @@ export class SubscriptionsController {
         { expirationDate: string | null; nextChangeDate: string | null }
       >(new GetCurrentSubscriptionQuery(payload.userId))
       .then((subscription) => ObjectResult.success(subscription));
+  }
+
+  @MessagePattern({ cmd: 'get-admin-payments' })
+  async getAdminPayments(
+    @Payload() payload: GetAdminPaymentsContract,
+  ): Promise<ObjectResult<AdminPaymentsPageContract>> {
+    const payments = await this.queryBus.execute<
+      GetAdminPaymentsQuery,
+      AdminPaymentsPageContract
+    >(new GetAdminPaymentsQuery(payload));
+    return ObjectResult.success(payments);
   }
 
   @MessagePattern({ cmd: 'get-subscription-history' })

@@ -61,12 +61,13 @@ describe('CreatePaymentUseCase', () => {
 
   it('stores USD cents while sending kopecks to YooKassa', async () => {
     const result = await usecase.execute(
-      new CreatePaymentCommand('42', 1, 'YOOKASSA'),
+      new CreatePaymentCommand('42', 1, 'YOOKASSA', 'Ana'),
     );
     expect(payments.create).toHaveBeenCalledWith(
       expect.objectContaining({
         id: result.paymentId,
         userId: '42',
+        userName: 'Ana',
         externalPaymentId: 'provider-payment',
         tariffId: 1,
         amount: 100,
@@ -85,7 +86,7 @@ describe('CreatePaymentUseCase', () => {
   });
 
   it('preserves USD cents for Stripe', async () => {
-    await usecase.execute(new CreatePaymentCommand('42', 1, 'STRIPE'));
+    await usecase.execute(new CreatePaymentCommand('42', 1, 'STRIPE', 'Ana'));
     expect(payments.create).toHaveBeenCalledWith(
       expect.objectContaining({ amount: 100 }),
     );
@@ -98,7 +99,7 @@ describe('CreatePaymentUseCase', () => {
   it('does not save a pending payment when the provider fails', async () => {
     provider.createPayment.mockRejectedValueOnce(new Error('unavailable'));
     await expect(
-      usecase.execute(new CreatePaymentCommand('42', 1, 'YOOKASSA')),
+      usecase.execute(new CreatePaymentCommand('42', 1, 'YOOKASSA', 'Ana')),
     ).rejects.toThrow('unavailable');
     expect(payments.create).not.toHaveBeenCalled();
     expect(subscriptions.setLastPaymentId).not.toHaveBeenCalled();
@@ -108,7 +109,7 @@ describe('CreatePaymentUseCase', () => {
   it('rejects a new purchase while the latest subscription is Processing', async () => {
     subscriptions.findLatest.mockResolvedValueOnce({ status: 'Processing' });
     await expect(
-      usecase.execute(new CreatePaymentCommand('42', 1, 'YOOKASSA')),
+      usecase.execute(new CreatePaymentCommand('42', 1, 'YOOKASSA', 'Ana')),
     ).rejects.toMatchObject({
       error: { error: { code: 'PAYMENT_CREATION_FAILED' } },
     });
@@ -136,7 +137,7 @@ describe('CreatePaymentUseCase', () => {
         });
       });
       const result = await usecase.execute(
-        new CreatePaymentCommand('42', 1, 'YOOKASSA'),
+        new CreatePaymentCommand('42', 1, 'YOOKASSA', 'Ana'),
       );
       const subscriptionId = subscriptions.createProcessing.mock.calls[0][0];
       expect(subscriptionId).not.toBe('old-subscription');
@@ -154,7 +155,7 @@ describe('CreatePaymentUseCase', () => {
   it('does not return a URL when persistence fails', async () => {
     payments.create.mockRejectedValueOnce(new Error('database unavailable'));
     await expect(
-      usecase.execute(new CreatePaymentCommand('42', 1, 'YOOKASSA')),
+      usecase.execute(new CreatePaymentCommand('42', 1, 'YOOKASSA', 'Ana')),
     ).rejects.toThrow('database unavailable');
   });
 });

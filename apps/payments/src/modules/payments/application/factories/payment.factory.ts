@@ -13,6 +13,7 @@ export class PaymentFactory {
     provider: PaymentProvider,
     externalPaymentId: string | null,
     amount: number,
+    userName: string,
     id = randomUUID(),
     status: PaymentStatus = 'pending',
   ): Insertable<PaymentsTable> & { id: string } {
@@ -21,6 +22,7 @@ export class PaymentFactory {
       provider,
       tariffId,
       userId,
+      userName,
       externalPaymentId,
       amount,
       paymentMethodId: null,

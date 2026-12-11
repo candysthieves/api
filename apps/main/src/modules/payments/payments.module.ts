@@ -18,6 +18,7 @@ import { GetSubscriptionHistoryQueryHandler } from './application/query-handler/
 import { EventsModule } from '../../core/events/events.module.js';
 import { AcceptYookassaWebhookUseCase } from './application/use-cases/accept-yookassa-webhook.usecase.js';
 import { AcceptStripeWebhookUseCase } from './application/use-cases/accept-stripe-webhook.usecase.js';
+import { UserAccountsModule } from '../user-accounts/user-accounts.module.js';
 
 const controllers = [
   TariffsController,
@@ -42,6 +43,7 @@ const services = [PaymentsTcpService];
 @Module({
   imports: [
     EventsModule,
+    UserAccountsModule,
     ClientsModule.registerAsync([
       {
         name: PAYMENTS_TCP_SERVICE,
