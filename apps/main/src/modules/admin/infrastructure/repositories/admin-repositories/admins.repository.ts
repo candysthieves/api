@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service.js';
 import type {
   AdminUser,
+  AdminUserStatus,
   Prisma,
 } from '../../../../../generated/prisma/client.js';
 
@@ -61,5 +62,12 @@ export class AdminsRepository {
 
   async create(data: Prisma.AdminUserCreateInput): Promise<AdminUser> {
     return this.prismaAdminUser.create({ data });
+  }
+
+  async findAllByStatus(status?: AdminUserStatus): Promise<AdminUser[]> {
+    return this.prismaAdminUser.findMany({
+      where: status ? { status } : undefined,
+      orderBy: { createdAt: 'desc' },
+    });
   }
 }

@@ -27,8 +27,15 @@ export class UsersQueryRepository {
     return user;
   }
 
-  async findByUsernameOrNotFound(username: string) {
-    const user = await this.prismaUser.findUnique({ where: { username } });
+  async findByIdWithBanReasonOrNotFound(userId: number) {
+    const user = await this.prismaUser.findUnique({
+      where: { id: userId },
+      include: {
+        banReason: {
+          select: { name: true },
+        },
+      },
+    });
 
     if (!user) {
       DomainExceptions.notFound(

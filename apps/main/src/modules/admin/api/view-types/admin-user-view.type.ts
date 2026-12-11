@@ -1,0 +1,19 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { AdminUserStatus } from '../../../../generated/prisma/enums.js';
+
+export class AdminUserViewType {
+  @ApiProperty({ example: 1 })
+  id!: number;
+
+  @ApiProperty({ example: 'admin@example.com' })
+  email!: string;
+
+  @ApiProperty({ enum: AdminUserStatus, example: AdminUserStatus.ADMIN })
+  status!: AdminUserStatus;
+
+  @ApiProperty({ example: '2026-01-01T00:00:00.000Z' })
+  createdAt!: Date;
+
+  @ApiProperty({ example: '2026-01-01T00:00:00.000Z' })
+  updatedAt!: Date;
+}
