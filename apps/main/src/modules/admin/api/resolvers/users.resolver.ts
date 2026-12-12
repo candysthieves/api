@@ -12,6 +12,7 @@ import { AdminGuard } from '../guards/admin.guard.js';
 import { PermissionsGuard } from '../guards/permissions.guard.js';
 import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { UserModel } from '../models/user.model.js';
+import { UsersPageModel } from '../models/users-page.model.js';
 import { SortDirection, UserSortBy } from '../models/user-sort.enum.js';
 import { PostModel } from '../models/post.model.js';
 import { PostSortBy } from '../models/post-sort.enum.js';
@@ -38,34 +39,37 @@ export class UsersResolver {
     return this.queryBus.execute(new GetUserForGraphQLQuery(id));
   }
 
-  @Query(() => [UserModel], { name: 'users' })
+  @Query(() => UsersPageModel, { name: 'users' })
   async getUsers(
     @Args('page', { type: () => Int, defaultValue: 1 })
     page: number,
     @Args('pageSize', { type: () => Int, defaultValue: 8 })
     pageSize: number,
     @Args('searchByUsername', { type: () => String, nullable: true })
-    searchByUsername?: string,
+    searchByUsername?: string | null,
     @Args('sortBy', {
       type: () => UserSortBy,
       nullable: true,
       defaultValue: UserSortBy.CREATED_AT,
     })
-    sortBy?: UserSortBy,
+    sortBy?: UserSortBy | null,
     @Args('sortDirection', {
       type: () => SortDirection,
       nullable: true,
       defaultValue: SortDirection.DESC,
     })
-    sortDirection?: SortDirection,
-  ): Promise<UserModel[]> {
+    sortDirection?: SortDirection | null,
+    @Args('isBanned', { type: () => Boolean, nullable: true })
+    isBanned?: boolean | null,
+  ): Promise<UsersPageModel> {
     return this.queryBus.execute(
       new GetUsersForGraphQLQuery(
         page,
         pageSize,
-        searchByUsername,
-        sortBy,
-        sortDirection,
+        searchByUsername ?? undefined,
+        sortBy ?? UserSortBy.CREATED_AT,
+        sortDirection ?? SortDirection.DESC,
+        isBanned ?? undefined,
       ),
     );
   }

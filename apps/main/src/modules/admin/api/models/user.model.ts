@@ -22,6 +22,9 @@ export class UserModel {
   @Field(() => Boolean)
   isBanned: boolean;
 
+  @Field(() => Boolean)
+  isVerified: boolean;
+
   @Field(() => Date)
   createdAt: Date;
 

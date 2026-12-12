@@ -31,67 +31,72 @@ import {
 } from './get-users-for-graphql.query-handler.js';
 import { UsersResolver } from '../../../api/resolvers/users.resolver.js';
 import { UserLoadersService } from '../../loaders/user-loaders.service.js';
-import { SortDirection, UserSortBy } from '../../../api/models/user-sort.enum.js';
+import {
+  SortDirection,
+  UserSortBy,
+} from '../../../api/models/user-sort.enum.js';
 
 describe('GraphQL users search by username', () => {
-  describe('UsersQueryRepository.findMany', () => {
-    it('filters users by trimmed case-insensitive username substring', async () => {
-      const findMany = jest.fn<() => Promise<User[]>>().mockResolvedValue([]);
-      const repository = new UsersQueryRepository({
-        user: { findMany },
-      } as unknown as PrismaService);
-
-      await repository.findMany(2, 10, '  alice  ');
-
-      expect(findMany).toHaveBeenCalledWith({
-        where: {
-          username: {
-            contains: 'alice',
-            mode: 'insensitive',
-          },
-        },
-        skip: 10,
-        take: 10,
-        orderBy: { createdAt: 'desc' },
-      });
-    });
-
-    it('omits username filter when search is undefined or whitespace', async () => {
-      const findMany = jest.fn<() => Promise<User[]>>().mockResolvedValue([]);
-      const repository = new UsersQueryRepository({
-        user: { findMany },
-      } as unknown as PrismaService);
-
-      await repository.findMany(0, 0, '   ');
-
-      expect(findMany).toHaveBeenCalledWith({
-        where: undefined,
-        skip: 0,
-        take: 1,
-        orderBy: { createdAt: 'desc' },
-      });
-    });
-
+  describe('UsersQueryRepository.findUsers', () => {
     it.each([
       [UserSortBy.EMAIL, SortDirection.ASC, { email: 'asc' }],
       [UserSortBy.CREATED_AT, SortDirection.DESC, { createdAt: 'desc' }],
       [UserSortBy.USERNAME, SortDirection.ASC, { username: 'asc' }],
     ])(
-      'sorts users by %s %s',
+      'sorts users by %s %s and ignores whitespace-only search',
       async (sortBy, sortDirection, expectedOrderBy) => {
         const findMany = jest.fn<() => Promise<User[]>>().mockResolvedValue([]);
+        const count = jest.fn<() => Promise<number>>().mockResolvedValue(0);
         const repository = new UsersQueryRepository({
-          user: { findMany },
+          user: { findMany, count },
+          $transaction: (queries: [Promise<User[]>, Promise<number>]) =>
+            Promise.all(queries),
         } as unknown as PrismaService);
 
-        await repository.findMany(1, 8, undefined, sortBy, sortDirection);
+        await repository.findUsers(1, 8, '   ', sortBy, sortDirection);
 
         expect(findMany).toHaveBeenCalledWith({
-          where: undefined,
+          where: {},
           skip: 0,
           take: 8,
-          orderBy: expectedOrderBy,
+          orderBy: [expectedOrderBy, { id: sortDirection }],
         });
+        expect(count).toHaveBeenCalledWith({ where: {} });
+      },
+    );
+
+    it.each([true, false, undefined])(
+      'counts the same users it pages through when isBanned is %s',
+      async (isBanned) => {
+        const findMany = jest.fn<() => Promise<User[]>>().mockResolvedValue([]);
+        const count = jest.fn<() => Promise<number>>().mockResolvedValue(11);
+        const repository = new UsersQueryRepository({
+          user: { findMany, count },
+          $transaction: (queries: [Promise<User[]>, Promise<number>]) =>
+            Promise.all(queries),
+        } as unknown as PrismaService);
+        const where = {
+          username: { contains: 'alice', mode: 'insensitive' },
+          ...(isBanned === undefined ? {} : { isBanned }),
+        };
+
+        await expect(
+          repository.findUsers(
+            2,
+            5,
+            '  alice  ',
+            UserSortBy.CREATED_AT,
+            SortDirection.DESC,
+            isBanned,
+          ),
+        ).resolves.toEqual({ users: [], totalCount: 11 });
+        expect(findMany).toHaveBeenCalledWith({
+          where,
+          skip: 5,
+          take: 5,
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        });
+        expect(count).toHaveBeenCalledWith({ where });
       },
     );
   });
@@ -99,44 +104,58 @@ describe('GraphQL users search by username', () => {
   describe('GetUsersForGraphQLQueryHandler', () => {
     it('forwards page, pageSize, and search to repository and maps models', async () => {
       const createdAt = new Date('2026-01-01T00:00:00.000Z');
-      const findMany = jest.fn<() => Promise<User[]>>().mockResolvedValue([
-        {
-          id: 1,
-          username: 'alice_dev',
-          email: 'alice@example.com',
-          firstName: 'Alice',
-          lastName: 'Dev',
-          isBanned: false,
-          createdAt,
-        } as User,
-      ]);
+      const findUsers = jest
+        .fn<UsersQueryRepository['findUsers']>()
+        .mockResolvedValue({
+          users: [
+            {
+              id: 1,
+              username: 'alice_dev',
+              email: 'alice@example.com',
+              firstName: 'Alice',
+              lastName: 'Dev',
+              isBanned: false,
+              isPavelDurov: false,
+              createdAt,
+            } as User,
+          ],
+          totalCount: 9,
+        });
 
       const handler = new GetUsersForGraphQLQueryHandler({
-        findMany,
+        findUsers,
       } as unknown as UsersQueryRepository);
 
       const result = await handler.execute(
         new GetUsersForGraphQLQuery(1, 8, 'alice'),
       );
 
-      expect(findMany).toHaveBeenCalledWith(
+      expect(findUsers).toHaveBeenCalledWith(
         1,
         8,
         'alice',
         UserSortBy.CREATED_AT,
         SortDirection.DESC,
+        undefined,
       );
-      expect(result).toEqual([
-        {
-          id: 1,
-          username: 'alice_dev',
-          email: 'alice@example.com',
-          firstName: 'Alice',
-          lastName: 'Dev',
-          isBanned: false,
-          createdAt,
-        },
-      ]);
+      expect(result).toEqual({
+        items: [
+          {
+            id: 1,
+            username: 'alice_dev',
+            email: 'alice@example.com',
+            firstName: 'Alice',
+            lastName: 'Dev',
+            isBanned: false,
+            isVerified: false,
+            createdAt,
+          },
+        ],
+        totalCount: 9,
+        totalPages: 2,
+        page: 1,
+        pageSize: 8,
+      });
     });
   });
 
@@ -162,13 +181,7 @@ describe('GraphQL users search by username', () => {
         {} as UserLoadersService,
       );
 
-      await resolver.getUsers(
-        1,
-        5,
-        'bob',
-        UserSortBy.EMAIL,
-        SortDirection.ASC,
-      );
+      await resolver.getUsers(1, 5, 'bob', UserSortBy.EMAIL, SortDirection.ASC);
 
       expect(execute).toHaveBeenCalledWith(
         new GetUsersForGraphQLQuery(

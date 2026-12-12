@@ -43,6 +43,7 @@ describe('GetUserForGraphQLQueryHandler', () => {
       firstName: 'Test',
       lastName: 'User',
       isBanned: false,
+      isPavelDurov: true,
       createdAt: new Date('2026-01-01'),
     };
 
@@ -60,6 +61,7 @@ describe('GetUserForGraphQLQueryHandler', () => {
       firstName: 'Test',
       lastName: 'User',
       isBanned: false,
+      isVerified: true,
       createdAt: mockUser.createdAt,
     });
   });
@@ -79,11 +81,13 @@ describe('GraphQL User payments and posts', () => {
     jest.fn<(params: GetSubscriptionHistoryContract) => Promise<unknown>>();
   const findPostPagesByUserIds =
     jest.fn<PostsQueryRepository['findPostPagesByUserIds']>();
+  const findUsers = jest.fn<UsersQueryRepository['findUsers']>();
   const user = {
     id: 1,
     username: 'first',
     email: 'first@example.com',
     isBanned: false,
+    isPavelDurov: false,
     createdAt: new Date('2026-01-01'),
   };
 
@@ -118,7 +122,7 @@ describe('GraphQL User payments and posts', () => {
           provide: UsersQueryRepository,
           useValue: {
             findById: () => user,
-            findMany: () => [user, { ...user, id: 2 }],
+            findUsers,
           },
         },
         { provide: PaymentsTcpService, useValue: { getSubscriptionHistory } },
@@ -133,6 +137,10 @@ describe('GraphQL User payments and posts', () => {
       .mockReset()
       .mockResolvedValue({ data: { items: [] } });
     findPostPagesByUserIds.mockReset().mockResolvedValue([]);
+    findUsers.mockReset().mockResolvedValue({
+      users: [user, { ...user, id: 2 }] as User[],
+      totalCount: 2,
+    });
   });
 
   afterAll(async () => {
@@ -171,7 +179,7 @@ describe('GraphQL User payments and posts', () => {
   );
 
   it.each([
-    ['users', 'page', '{ users(page: 0) { id } }'],
+    ['users', 'page', '{ users(page: 0) { items { id } } }'],
     ['posts', 'pageSize', '{ user(id: 1) { posts(pageSize: -1) { id } } }'],
     ['payments', 'page', '{ user(id: 1) { payments(page: 0) { id } } }'],
     [
@@ -183,12 +191,88 @@ describe('GraphQL User payments and posts', () => {
     const { body } = await query(source);
 
     expect(body.errors[0].message).toBe(`${field} must be at least 1`);
+    expect(findUsers).not.toHaveBeenCalled();
     expect(getSubscriptionHistory).not.toHaveBeenCalled();
     expect(findPostPagesByUserIds).not.toHaveBeenCalled();
   });
 
+  it('returns the filtered page, verification flags, and full result totals', async () => {
+    findUsers.mockResolvedValue({
+      users: [user, { ...user, id: 2, isPavelDurov: true }] as User[],
+      totalCount: 5,
+    });
+    const { body } = await query(`{
+      users(page: 2, pageSize: 2, isBanned: false, searchByUsername: "first") {
+        items { id isBanned isVerified }
+        totalCount totalPages page pageSize
+      }
+      user(id: 1) { isVerified }
+    }`);
+
+    expect(body).toEqual({
+      data: {
+        users: {
+          items: [
+            { id: '1', isBanned: false, isVerified: false },
+            { id: '2', isBanned: false, isVerified: true },
+          ],
+          totalCount: 5,
+          totalPages: 3,
+          page: 2,
+          pageSize: 2,
+        },
+        user: { isVerified: false },
+      },
+    });
+    expect(findUsers).toHaveBeenCalledWith(
+      2,
+      2,
+      'first',
+      'createdAt',
+      'desc',
+      false,
+    );
+  });
+
+  it('returns zero pages when no users match the ban filter', async () => {
+    findUsers.mockResolvedValue({ users: [], totalCount: 0 });
+    const { body } = await query(`{
+      users(isBanned: true) {
+        items { id }
+        totalCount totalPages page pageSize
+      }
+    }`);
+
+    expect(body).toEqual({
+      data: {
+        users: {
+          items: [],
+          totalCount: 0,
+          totalPages: 0,
+          page: 1,
+          pageSize: 8,
+        },
+      },
+    });
+    expect(findUsers).toHaveBeenCalledWith(
+      1,
+      8,
+      undefined,
+      'createdAt',
+      'desc',
+      true,
+    );
+  });
+
+  it('requires users:read for the paginated query', async () => {
+    const { body } = await query('{ users { items { id } } }', 'posts:read');
+
+    expect(body.errors[0].path).toEqual(['users']);
+    expect(findUsers).not.toHaveBeenCalled();
+  });
+
   it.each([
-    ['users', '{ users(page: null) { id } }'],
+    ['users', '{ users(page: null) { items { id } } }'],
     ['posts', '{ user(id: 1) { posts(pageSize: null) { id } } }'],
     ['payments', '{ user(id: 1) { payments(page: null) { id } } }'],
     ['payments', '{ user(id: 1) { payments(pageSize: null) { id } } }'],
@@ -234,19 +318,23 @@ describe('GraphQL User payments and posts', () => {
     );
     const { body } = await query(`{
       users {
-        id
-        first: posts { id }
-        second: posts(page: 2, pageSize: 1, sortBy: DESCRIPTION, sortDirection: ASC) { id }
+        items {
+          id
+          first: posts { id }
+          second: posts(page: 2, pageSize: 1, sortBy: DESCRIPTION, sortDirection: ASC) { id }
+        }
       }
     }`);
 
     expect(body).toEqual({
       data: {
-        users: ['1', '2'].map((id) => ({
-          id,
-          first: [{ id: `${id}-1` }],
-          second: [{ id: `${id}-2` }],
-        })),
+        users: {
+          items: ['1', '2'].map((id) => ({
+            id,
+            first: [{ id: `${id}-1` }],
+            second: [{ id: `${id}-2` }],
+          })),
+        },
       },
     });
     expect(findPostPagesByUserIds).toHaveBeenCalledTimes(2);
@@ -315,20 +403,22 @@ describe('GraphQL User payments and posts', () => {
     }));
 
     const { body } = await query(
-      '{ users { id payments { id status paymentDate subscriptionEndDate } } }',
+      '{ users { items { id payments { id status paymentDate subscriptionEndDate } } } }',
     );
 
     expect(body).toEqual({
       data: {
-        users: ['1', '2'].map((id) => ({
-          id,
-          payments: statuses.map((status) => ({
-            id: `${id}-${status}`,
-            status: status.toUpperCase(),
-            paymentDate: null,
-            subscriptionEndDate: null,
+        users: {
+          items: ['1', '2'].map((id) => ({
+            id,
+            payments: statuses.map((status) => ({
+              id: `${id}-${status}`,
+              status: status.toUpperCase(),
+              paymentDate: null,
+              subscriptionEndDate: null,
+            })),
           })),
-        })),
+        },
       },
     });
   });

@@ -96,6 +96,7 @@ export class UsersMapper {
       firstName: user.firstName,
       lastName: user.lastName,
       isBanned: user.isBanned,
+      isVerified: user.isPavelDurov,
       createdAt: user.createdAt,
     };
   }

@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
+import type { Prisma } from '../../../../../generated/prisma/client.js';
 
 @Injectable()
 export class UsersQueryRepository {
@@ -56,29 +57,35 @@ export class UsersQueryRepository {
     return this.prismaUser.findUnique({ where: { id: userId } });
   }
 
-  async findMany(
-    page: number = 1,
-    pageSize: number = 8,
-    searchByUsername?: string,
-    sortBy: UserSortBy = UserSortBy.CREATED_AT,
-    sortDirection: SortDirection = SortDirection.DESC,
+  async findUsers(
+    page: number,
+    pageSize: number,
+    searchByUsername: string | undefined,
+    sortBy: UserSortBy,
+    sortDirection: SortDirection,
+    isBanned?: boolean,
   ) {
-    const safePage = Math.max(1, page);
-    const safePageSize = Math.max(1, pageSize);
     const trimmedSearch = searchByUsername?.trim();
+    const where: Prisma.UserWhereInput = {};
+    if (trimmedSearch) {
+      where.username = { contains: trimmedSearch, mode: 'insensitive' };
+    }
+    if (isBanned !== undefined) {
+      where.isBanned = isBanned;
+    }
+    const [users, totalCount] = await this.prisma.$transaction(
+      [
+        this.prismaUser.findMany({
+          where,
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+          orderBy: [{ [sortBy]: sortDirection }, { id: sortDirection }],
+        }),
+        this.prismaUser.count({ where }),
+      ],
+      { isolationLevel: 'RepeatableRead' },
+    );
 
-    return this.prismaUser.findMany({
-      where: trimmedSearch
-        ? {
-            username: {
-              contains: trimmedSearch,
-              mode: 'insensitive',
-            },
-          }
-        : undefined,
-      skip: (safePage - 1) * safePageSize,
-      take: safePageSize,
-      orderBy: { [sortBy]: sortDirection },
-    });
+    return { users, totalCount };
   }
 }
