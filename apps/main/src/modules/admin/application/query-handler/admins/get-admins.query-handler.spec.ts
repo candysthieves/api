@@ -1,3 +1,7 @@
+jest.mock('../../../../../infrastructure/prisma/prisma.service.js', () => ({
+  PrismaService: class {},
+}));
+
 import { jest } from '@jest/globals';
 import { AdminUserStatus } from '../../../../../generated/prisma/enums.js';
 import type { AdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
@@ -13,6 +17,7 @@ describe('GetAdminsQueryHandler', () => {
       id: 1,
       email: 'admin@example.com',
       password: 'hashed-password',
+      permissions: [{ permission: { code: 'X' } }],
       status: AdminUserStatus.ADMIN,
       createdAt: now,
       updatedAt: now,
@@ -21,6 +26,10 @@ describe('GetAdminsQueryHandler', () => {
       id: 2,
       email: 'moderator@example.com',
       password: 'hashed-password-2',
+      permissions: [
+        { permission: { code: 'users:read' } },
+        { permission: { code: 'posts:read' } },
+      ],
       status: AdminUserStatus.MODERATOR,
       createdAt: now,
       updatedAt: now,
@@ -34,7 +43,9 @@ describe('GetAdminsQueryHandler', () => {
 
   beforeEach(() => {
     findAllByStatus = jest.fn(async (status?: AdminUserStatus) =>
-      status ? mockAdmins.filter((admin) => admin.status === status) : mockAdmins,
+      status
+        ? mockAdmins.filter((admin) => admin.status === status)
+        : mockAdmins,
     );
 
     const adminsRepository = {
@@ -53,6 +64,7 @@ describe('GetAdminsQueryHandler', () => {
         id: 1,
         email: 'admin@example.com',
         status: AdminUserStatus.ADMIN,
+        permissions: ['X'],
         createdAt: now,
         updatedAt: now,
       },
@@ -60,10 +72,21 @@ describe('GetAdminsQueryHandler', () => {
         id: 2,
         email: 'moderator@example.com',
         status: AdminUserStatus.MODERATOR,
+        permissions: ['users:read', 'posts:read'],
         createdAt: now,
         updatedAt: now,
       },
     ]);
+  });
+
+  it('returns an empty array when no permissions are assigned', async () => {
+    findAllByStatus.mockResolvedValueOnce([
+      { ...mockAdmins[1], permissions: [] },
+    ]);
+
+    const result = await handler.execute(new GetAdminsQuery());
+
+    expect(result[0]?.permissions).toEqual([]);
   });
 
   it('filters by ADMIN status', async () => {

@@ -64,9 +64,19 @@ export class AdminsRepository {
     return this.prismaAdminUser.create({ data });
   }
 
-  async findAllByStatus(status?: AdminUserStatus): Promise<AdminUser[]> {
+  async findAllByStatus(status?: AdminUserStatus) {
     return this.prismaAdminUser.findMany({
       where: status ? { status } : undefined,
+      select: {
+        id: true,
+        email: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        permissions: {
+          select: { permission: { select: { code: true } } },
+        },
+      },
       orderBy: { createdAt: 'desc' },
     });
   }

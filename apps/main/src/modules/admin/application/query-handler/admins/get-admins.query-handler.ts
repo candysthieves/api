@@ -21,6 +21,7 @@ export class GetAdminsQueryHandler implements IQueryHandler<
       id: admin.id,
       email: admin.email,
       status: admin.status,
+      permissions: admin.permissions.map(({ permission }) => permission.code),
       createdAt: admin.createdAt,
       updatedAt: admin.updatedAt,
     }));
