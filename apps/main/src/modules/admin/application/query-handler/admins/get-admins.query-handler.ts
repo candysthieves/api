@@ -2,6 +2,7 @@ import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import type { AdminUserStatus } from '../../../../../generated/prisma/enums.js';
 import type { AdminUserViewType } from '../../../api/view-types/admin-user-view.type.js';
 import { AdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
+import { AuthMapper } from '../../../../user-accounts/api/mappers/auth.mapper.js';
 
 export class GetAdminsQuery {
   constructor(public readonly status?: AdminUserStatus) {}
@@ -17,13 +18,6 @@ export class GetAdminsQueryHandler implements IQueryHandler<
   async execute(query: GetAdminsQuery): Promise<AdminUserViewType[]> {
     const admins = await this.adminsRepository.findAllByStatus(query.status);
 
-    return admins.map((admin) => ({
-      id: admin.id,
-      email: admin.email,
-      status: admin.status,
-      permissions: admin.permissions.map(({ permission }) => permission.code),
-      createdAt: admin.createdAt,
-      updatedAt: admin.updatedAt,
-    }));
+    return admins.map((admin) => AuthMapper.toAdminUserView(admin));
   }
 }

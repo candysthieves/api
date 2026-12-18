@@ -1,8 +1,10 @@
-import { AdminUserStatus, User } from '../../../../generated/prisma/client.js';
+import type { User } from '../../../../generated/prisma/client.js';
+import { AdminUserStatus } from '../../../../generated/prisma/enums.js';
 import {
   AdminProfileViewType,
   UserProfileViewType,
 } from '../view-types/auth/profile-view.type.js';
+import type { AdminUserViewType } from '../../../admin/api/view-types/admin-user-view.type.js';
 
 export class AuthMapper {
   static toProfileView(
@@ -22,6 +24,12 @@ export class AuthMapper {
     };
   }
 
+  private static resolveAdminStatus(permissions: string[]): AdminUserStatus {
+    return permissions.includes('X')
+      ? (AdminUserStatus?.ADMIN ?? ('ADMIN' as AdminUserStatus))
+      : (AdminUserStatus?.MODERATOR ?? ('MODERATOR' as AdminUserStatus));
+  }
+
   static toAdminProfileView(Admin: {
     id: number;
     email: string;
@@ -29,12 +37,35 @@ export class AuthMapper {
     createdAt: Date;
     permissions: { permission: { code: string } }[];
   }): AdminProfileViewType {
+    const permissions = Admin.permissions.map((p) => p.permission.code);
+
     return {
       id: String(Admin.id),
       email: Admin.email,
-      status: Admin.status,
+      status: AuthMapper.resolveAdminStatus(permissions),
       createdAt: Admin.createdAt,
-      permissions: Admin.permissions.map((p) => p.permission.code),
+      permissions,
+    };
+  }
+
+  static toAdminUserView(admin: {
+    id: number;
+    email: string;
+    createdAt: Date;
+    updatedAt: Date;
+    permissions: { permission: { code: string } }[];
+  }): AdminUserViewType {
+    const permissions = admin.permissions.map(
+      ({ permission }) => permission.code,
+    );
+
+    return {
+      id: admin.id,
+      email: admin.email,
+      status: AuthMapper.resolveAdminStatus(permissions),
+      permissions,
+      createdAt: admin.createdAt,
+      updatedAt: admin.updatedAt,
     };
   }
 }
