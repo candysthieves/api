@@ -5,7 +5,9 @@ import { PrismaService } from '../../../../../infrastructure/prisma/prisma.servi
 export class AdminPermissionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(): Promise<{ id: number; code: string; description: string }[]> {
+  async findAll(): Promise<
+    { id: number; code: string; description: string }[]
+  > {
     return this.prisma.permission.findMany({
       select: { id: true, code: true, description: true },
       orderBy: { id: 'asc' },
@@ -29,6 +31,26 @@ export class AdminPermissionsRepository {
         permissionId,
       })),
       skipDuplicates: true,
+    });
+  }
+
+  async replaceForAdminUser(
+    adminUserId: number,
+    permissionIds: number[],
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.adminUserPermission.deleteMany({
+        where: { adminUserId },
+      });
+
+      if (permissionIds.length > 0) {
+        await tx.adminUserPermission.createMany({
+          data: permissionIds.map((permissionId) => ({
+            adminUserId,
+            permissionId,
+          })),
+        });
+      }
     });
   }
 }

@@ -44,7 +44,9 @@ export class AddModeratorPermissionsUseCase implements ICommandHandler<
 
     const requestedCodes = [...new Set(permissions)];
     const foundPermissions =
-      await this.permissionsRepository.findByCodes(requestedCodes);
+      requestedCodes.length > 0
+        ? await this.permissionsRepository.findByCodes(requestedCodes)
+        : [];
     if (foundPermissions.length !== requestedCodes.length) {
       DomainExceptions.badRequest(
         ErrorStatus.VALIDATION_ERROR,
@@ -53,7 +55,7 @@ export class AddModeratorPermissionsUseCase implements ICommandHandler<
       );
     }
 
-    await this.permissionsRepository.addToAdminUser(
+    await this.permissionsRepository.replaceForAdminUser(
       moderatorId,
       foundPermissions.map(({ id }) => id),
     );

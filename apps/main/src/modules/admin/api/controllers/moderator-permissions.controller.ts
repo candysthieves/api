@@ -4,7 +4,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  Post,
+  Put,
   UseGuards,
 } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
@@ -24,7 +24,7 @@ import { PermissionsGuard } from '../guards/permissions.guard.js';
 export class ModeratorPermissionsController {
   constructor(private readonly commandBus: CommandBus) {}
 
-  @Post(':moderatorId/permissions')
+  @Put(':moderatorId/permissions')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiAddModeratorPermissions()
   async addPermissions(

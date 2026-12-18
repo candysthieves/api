@@ -15,14 +15,13 @@ export function ApiAddModeratorPermissions() {
   return applyDecorators(
     ApiBearerAuth('accessToken'),
     ApiOperation({
-      summary: 'Add permissions to a moderator account',
+      summary: 'Set permissions for a moderator account',
       description:
-        'Requires X in the access token. Status is not used. Existing permissions are preserved. The moderator receives updated permissions on login or refresh.',
+        'Requires X in the access token. Status is not used. Replaces all existing permissions with the provided list. The moderator receives updated permissions on login or refresh.',
     }),
     ApiParam({ name: 'moderatorId', schema: { type: 'integer', minimum: 1 } }),
     ApiNoContentResponse({
-      description:
-        'Permissions added; previously assigned permissions are skipped.',
+      description: 'Moderator permissions replaced.',
     }),
     ApiBadRequestResponse({
       description:
