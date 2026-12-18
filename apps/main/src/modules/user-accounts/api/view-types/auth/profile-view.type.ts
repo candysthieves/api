@@ -1,4 +1,4 @@
-import type { AdminUserStatus } from '../../../../../generated/prisma/client.js';
+import type { AdminUserStatus } from '../../../../admin/api/view-types/admin-user-view.type.js';
 
 export type UserProfileViewType = {
   id: string;

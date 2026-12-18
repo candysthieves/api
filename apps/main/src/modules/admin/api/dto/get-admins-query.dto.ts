@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsOptional } from 'class-validator';
-import { AdminUserStatus } from '../../../../generated/prisma/enums.js';
+import { AdminUserStatus } from '../view-types/admin-user-view.type.js';
 
 export class GetAdminsQueryDto {
   @ApiPropertyOptional({

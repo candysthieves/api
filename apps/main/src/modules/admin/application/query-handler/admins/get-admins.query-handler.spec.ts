@@ -3,7 +3,7 @@ jest.mock('../../../../../infrastructure/prisma/prisma.service.js', () => ({
 }));
 
 import { jest } from '@jest/globals';
-import { AdminUserStatus } from '../../../../../generated/prisma/enums.js';
+import { AdminUserStatus } from '../../../api/view-types/admin-user-view.type.js';
 import type { AdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
 import {
   GetAdminsQuery,

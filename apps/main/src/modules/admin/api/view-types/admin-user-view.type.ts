@@ -1,5 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { AdminUserStatus } from '../../../../generated/prisma/enums.js';
+
+export enum AdminUserStatus {
+  ADMIN = 'ADMIN',
+  MODERATOR = 'MODERATOR',
+}
 
 export class AdminUserViewType {
   @ApiProperty({ example: 1 })

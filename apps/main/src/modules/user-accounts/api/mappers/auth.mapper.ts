@@ -1,5 +1,5 @@
 import type { User } from '../../../../generated/prisma/client.js';
-import { AdminUserStatus } from '../../../../generated/prisma/enums.js';
+import { AdminUserStatus } from '../../../admin/api/view-types/admin-user-view.type.js';
 import {
   AdminProfileViewType,
   UserProfileViewType,
@@ -33,7 +33,6 @@ export class AuthMapper {
   static toAdminProfileView(Admin: {
     id: number;
     email: string;
-    status: AdminUserStatus;
     createdAt: Date;
     permissions: { permission: { code: string } }[];
   }): AdminProfileViewType {

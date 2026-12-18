@@ -1,5 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import type { AdminUserStatus } from '../../../../../generated/prisma/enums.js';
+import type { AdminUserStatus } from '../../../api/view-types/admin-user-view.type.js';
 import type { AdminUserViewType } from '../../../api/view-types/admin-user-view.type.js';
 import { AdminsRepository } from '../../../infrastructure/repositories/admin-repositories/admins.repository.js';
 import { AuthMapper } from '../../../../user-accounts/api/mappers/auth.mapper.js';

@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../../infrastructure/prisma/prisma.service.js';
 import type {
   AdminUser,
-  AdminUserStatus,
   Prisma,
 } from '../../../../../generated/prisma/client.js';
+import { AdminUserStatus } from '../../../api/view-types/admin-user-view.type.js';
 
 export type AdminUserWithPermissions = AdminUser & {
   permissions: { permission: { code: string } }[];
@@ -66,11 +66,15 @@ export class AdminsRepository {
 
   async findAllByStatus(status?: AdminUserStatus) {
     return this.prismaAdminUser.findMany({
-      where: status ? { status } : undefined,
+      where:
+        status === AdminUserStatus.ADMIN
+          ? { permissions: { some: { permission: { code: 'X' } } } }
+          : status === AdminUserStatus.MODERATOR
+            ? { permissions: { none: { permission: { code: 'X' } } } }
+            : undefined,
       select: {
         id: true,
         email: true,
-        status: true,
         createdAt: true,
         updatedAt: true,
         permissions: {

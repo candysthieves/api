@@ -199,16 +199,10 @@ model Session {
   deletedAt  DateTime? @map("deleted_at")
 }
 
-enum AdminUserStatus {
-  ADMIN
-  MODERATOR
-}
-
 model AdminUser {
   id          Int                   @id @default(dbgenerated("nextval('account_id_seq'::regclass)"))
   email       String                @unique
   password    String
-  status      AdminUserStatus       @default(MODERATOR)
   createdAt   DateTime              @default(now()) @map("created_at")
   updatedAt   DateTime              @updatedAt @map("updated_at")
   sessions    AdminSession[]
