@@ -78,7 +78,7 @@ enum PostSortBy {
 
 type Query {
   user(id: Int!): User
-  users(page: Int! = 1, pageSize: Int! = 8, searchByUsername: String, sortBy: UserSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [User!]!
+  users(isBanned: Boolean, page: Int! = 1, pageSize: Int! = 8, searchByUsername: String, sortBy: UserSortBy = CREATED_AT, sortDirection: SortDirection = DESC): UsersPage!
 }
 
 """Sort direction"""
@@ -98,6 +98,7 @@ type User {
   firstName: String
   id: ID!
   isBanned: Boolean!
+  isVerified: Boolean!
   lastName: String
   payments(page: Int! = 1, pageSize: Int! = 8, sortBy: UserPaymentSortBy, sortDirection: SortDirection = DESC): [UserPayment]
   posts(page: Int! = 1, pageSize: Int! = 8, sortBy: PostSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [Post]
@@ -138,4 +139,12 @@ enum UserSortBy {
   CREATED_AT
   EMAIL
   USERNAME
+}
+
+type UsersPage {
+  items: [User!]!
+  page: Int!
+  pageSize: Int!
+  totalCount: Int!
+  totalPages: Int!
 }
