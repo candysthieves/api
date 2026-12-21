@@ -114,7 +114,7 @@ export class PaymentsQueryRepository {
     items: AdminPaymentRow[];
     totalCount: number;
   }> {
-    let query = this.paymentHistory();
+    let query = this.paymentHistory().where('payments.status', '=', 'succeeded');
 
     if (searchByUsername) {
       query = query.where(
