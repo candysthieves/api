@@ -49,7 +49,19 @@ export class PaymentsResolver {
       defaultValue: SortDirection.DESC,
     })
     sortDirection: SortDirection,
+    @Args('skip', { type: () => Boolean, defaultValue: false })
+    skip: boolean = false,
   ): AsyncIterableIterator<LoadPaymentsPage> {
+    if (skip) {
+      return {
+        [Symbol.asyncIterator](this: AsyncIterableIterator<LoadPaymentsPage>) {
+          return this;
+        },
+        next: () => Promise.resolve({ done: true, value: undefined }),
+        return: () => Promise.resolve({ done: true, value: undefined }),
+      };
+    }
+
     validatePagination(page, pageSize);
     const query = new GetAdminPaymentsQuery({
       page,
