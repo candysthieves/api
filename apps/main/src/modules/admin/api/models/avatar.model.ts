@@ -1,7 +1,7 @@
 import { ObjectType, Field, Int } from '@nestjs/graphql';
 
-@ObjectType('AvatarPreview')
-export class AvatarPreviewModel {
+@ObjectType('Avatar')
+export class AvatarModel {
   @Field(() => String)
   fileId: string;
 

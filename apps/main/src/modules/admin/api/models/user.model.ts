@@ -1,7 +1,7 @@
 import { ObjectType, Field, ID } from '@nestjs/graphql';
 import { PostModel } from './post.model.js';
 import { UserPaymentModel } from '../../../user-accounts/api/models/user-payment.model.js';
-import { AvatarPreviewModel } from './avatar-preview.model.js';
+import { AvatarModel } from './avatar.model.js';
 
 @ObjectType('User')
 export class UserModel {
@@ -20,11 +20,11 @@ export class UserModel {
   @Field(() => String, { nullable: true })
   lastName?: string | null;
 
-  @Field(() => AvatarPreviewModel, { nullable: true })
-  avatarUrl?: AvatarPreviewModel | null;
+  @Field(() => AvatarModel, { nullable: true })
+  avatarUrl?: AvatarModel | null;
 
-  @Field(() => AvatarPreviewModel, { nullable: true })
-  avatarPreviewUrl?: AvatarPreviewModel | null;
+  @Field(() => AvatarModel, { nullable: true })
+  avatarPreviewUrl?: AvatarModel | null;
 
   @Field(() => Boolean)
   isBanned: boolean;
