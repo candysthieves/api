@@ -146,6 +146,8 @@ describe('GraphQL users search by username', () => {
             email: 'alice@example.com',
             firstName: 'Alice',
             lastName: 'Dev',
+            avatarUrl: null,
+            avatarPreviewUrl: null,
             isBanned: false,
             isVerified: false,
             createdAt,
@@ -156,6 +158,50 @@ describe('GraphQL users search by username', () => {
         page: 1,
         pageSize: 8,
       });
+    });
+
+    it('maps avatar and avatarPreview to avatarUrl and avatarPreviewUrl when present', async () => {
+      const createdAt = new Date('2026-01-01T00:00:00.000Z');
+      const avatar = {
+        fileId: '550e8400-e29b-41d4-a716-446655440001',
+        url: 'https://example.com/avatar.webp',
+        width: 900,
+        height: 900,
+      };
+      const avatarPreview = {
+        fileId: '550e8400-e29b-41d4-a716-446655440002',
+        url: 'https://example.com/avatar-preview.webp',
+        width: 300,
+        height: 300,
+      };
+      const findUsers = jest
+        .fn<UsersQueryRepository['findUsers']>()
+        .mockResolvedValue({
+          users: [
+            {
+              id: 2,
+              username: 'bob_dev',
+              email: 'bob@example.com',
+              firstName: 'Bob',
+              lastName: 'Dev',
+              avatar,
+              avatarPreview,
+              isBanned: false,
+              isPavelDurov: true,
+              createdAt,
+            } as User,
+          ],
+          totalCount: 1,
+        });
+
+      const handler = new GetUsersForGraphQLQueryHandler({
+        findUsers,
+      } as unknown as UsersQueryRepository);
+
+      const result = await handler.execute(new GetUsersForGraphQLQuery(1, 8));
+
+      expect(result.items[0].avatarUrl).toEqual(avatar);
+      expect(result.items[0].avatarPreviewUrl).toEqual(avatarPreview);
     });
   });
 
