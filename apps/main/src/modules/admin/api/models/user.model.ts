@@ -21,6 +21,9 @@ export class UserModel {
   lastName?: string | null;
 
   @Field(() => AvatarPreviewModel, { nullable: true })
+  avatarUrl?: AvatarPreviewModel | null;
+
+  @Field(() => AvatarPreviewModel, { nullable: true })
   avatarPreviewUrl?: AvatarPreviewModel | null;
 
   @Field(() => Boolean)
