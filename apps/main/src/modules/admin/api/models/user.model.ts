@@ -1,6 +1,7 @@
-import { ObjectType, Field, ID, Int } from '@nestjs/graphql';
+import { ObjectType, Field, ID } from '@nestjs/graphql';
 import { PostModel } from './post.model.js';
 import { UserPaymentModel } from '../../../user-accounts/api/models/user-payment.model.js';
+import { AvatarPreviewModel } from './avatar-preview.model.js';
 
 @ObjectType('User')
 export class UserModel {
@@ -18,6 +19,9 @@ export class UserModel {
 
   @Field(() => String, { nullable: true })
   lastName?: string | null;
+
+  @Field(() => AvatarPreviewModel, { nullable: true })
+  avatarPreviewUrl?: AvatarPreviewModel | null;
 
   @Field(() => Boolean)
   isBanned: boolean;

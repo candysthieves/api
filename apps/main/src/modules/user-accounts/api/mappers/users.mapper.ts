@@ -95,6 +95,7 @@ export class UsersMapper {
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
+      avatarPreviewUrl: user.avatarPreview ?? null,
       isBanned: user.isBanned,
       isVerified: user.isPavelDurov,
       createdAt: user.createdAt,
