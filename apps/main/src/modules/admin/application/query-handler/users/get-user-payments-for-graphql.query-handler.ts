@@ -4,7 +4,7 @@ import { validatePagination } from '../../helpers/validate-pagination.helper.js'
 import { GetSubscriptionHistoryQuery } from '../../../../payments/application/query-handler/get-subscription-history.query-handler.js';
 import { SubscriptionHistoryViewType } from '../../../../payments/api/view-types/subscription-history-view.type.js';
 import { UserPaymentsMapper } from '../../../api/mappers/user-payments.mapper.js';
-import { UserPaymentModel } from '../../../../user-accounts/api/models/user-payment.model.js';
+import { UserPaymentsPageModel } from '../../../api/models/user-payments-page.model.js';
 
 export class GetUserPaymentsForGraphQLQuery {
   constructor(
@@ -18,7 +18,7 @@ export class GetUserPaymentsForGraphQLQuery {
 @QueryHandler(GetUserPaymentsForGraphQLQuery)
 export class GetUserPaymentsForGraphQLQueryHandler implements IQueryHandler<
   GetUserPaymentsForGraphQLQuery,
-  UserPaymentModel[]
+  UserPaymentsPageModel
 > {
   constructor(private readonly queryBus: QueryBus) {}
 
@@ -27,14 +27,23 @@ export class GetUserPaymentsForGraphQLQueryHandler implements IQueryHandler<
     page,
     pageSize,
     sort,
-  }: GetUserPaymentsForGraphQLQuery): Promise<UserPaymentModel[]> {
+  }: GetUserPaymentsForGraphQLQuery): Promise<UserPaymentsPageModel> {
     validatePagination(page, pageSize);
     const history = await this.queryBus.execute<
       GetSubscriptionHistoryQuery,
       SubscriptionHistoryViewType
     >(new GetSubscriptionHistoryQuery(String(userId), page, pageSize, sort));
-    return history.items.map((payment) =>
-      UserPaymentsMapper.toGraphQLUserPaymentModel(payment),
-    );
+    return {
+      items: history.items.map((payment) =>
+        UserPaymentsMapper.toGraphQLUserPaymentModel(payment),
+      ),
+      page: history.page,
+      pageSize: history.pageSize,
+      totalCount: history.totalCount,
+      totalPages:
+        history.totalCount === 0
+          ? 0
+          : Math.ceil(history.totalCount / history.pageSize),
+    };
   }
 }

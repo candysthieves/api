@@ -14,14 +14,14 @@ import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { UserModel } from '../models/user.model.js';
 import { UsersPageModel } from '../models/users-page.model.js';
 import { SortDirection, UserSortBy } from '../models/user-sort.enum.js';
-import { PostModel } from '../models/post.model.js';
+import { PostsPageModel } from '../models/posts-page.model.js';
 import { PostSortBy } from '../models/post-sort.enum.js';
 import { UserPaymentSortBy } from '../models/user-payment-sort.enum.js';
+import { UserPaymentsPageModel } from '../models/user-payments-page.model.js';
 import { UserLoadersService } from '../../application/loaders/user-loaders.service.js';
 import { GetUserForGraphQLQuery } from '../../application/query-handler/users/get-user-for-graphql.query-handler.js';
 import { GetUsersForGraphQLQuery } from '../../application/query-handler/users/get-users-for-graphql.query-handler.js';
 import { GetUserPaymentsForGraphQLQuery } from '../../application/query-handler/users/get-user-payments-for-graphql.query-handler.js';
-import { UserPaymentModel } from '../../../user-accounts/api/models/user-payment.model.js';
 
 @Resolver(() => UserModel)
 @UseGuards(AdminGuard, PermissionsGuard)
@@ -74,7 +74,7 @@ export class UsersResolver {
     );
   }
 
-  @ResolveField(() => [PostModel])
+  @ResolveField(() => PostsPageModel)
   @Permissions('posts:read')
   async posts(
     @Parent() user: UserModel,
@@ -94,7 +94,7 @@ export class UsersResolver {
       defaultValue: SortDirection.DESC,
     })
     sortDirection: SortDirection | null,
-  ): Promise<PostModel[]> {
+  ): Promise<PostsPageModel> {
     return this.userLoadersService.loadPosts(
       user.id,
       page,
@@ -104,7 +104,7 @@ export class UsersResolver {
     );
   }
 
-  @ResolveField(() => [UserPaymentModel], { nullable: 'itemsAndList' })
+  @ResolveField(() => UserPaymentsPageModel)
   @Permissions('payments:read')
   async payments(
     @Parent() user: UserModel,
@@ -120,7 +120,7 @@ export class UsersResolver {
       defaultValue: SortDirection.DESC,
     })
     sortDirection: SortDirection | null,
-  ): Promise<UserPaymentModel[]> {
+  ): Promise<UserPaymentsPageModel> {
     return this.queryBus.execute(
       new GetUserPaymentsForGraphQLQuery(user.id, page, pageSize, {
         sortBy: sortBy ?? undefined,

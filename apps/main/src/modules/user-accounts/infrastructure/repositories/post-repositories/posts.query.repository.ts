@@ -230,6 +230,28 @@ export class PostsQueryRepository {
     `;
   }
 
+  async countPostsByUserIds(userIds: number[]): Promise<Map<number, number>> {
+    const counts = new Map<number, number>();
+    if (userIds.length === 0) return counts;
+
+    const grouped = await this.prismaPost.groupBy({
+      by: ['userId'],
+      where: {
+        userId: { in: userIds },
+        willBeDeleted: null,
+      },
+      _count: {
+        _all: true,
+      },
+    });
+
+    for (const row of grouped) {
+      counts.set(row.userId, row._count._all);
+    }
+
+    return counts;
+  }
+
   async findManyForGraphQL(
     page: number = 1,
     pageSize: number = 8,
