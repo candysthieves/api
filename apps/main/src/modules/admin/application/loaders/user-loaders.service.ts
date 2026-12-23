@@ -3,6 +3,7 @@ import DataLoader from 'dataloader';
 import { PostsQueryRepository } from '../../../user-accounts/infrastructure/repositories/post-repositories/posts.query.repository.js';
 import { PostsMapper } from '../../../user-accounts/api/mappers/posts.mapper.js';
 import { PostModel } from '../../api/models/post.model.js';
+import { PostsPageModel } from '../../api/models/posts-page.model.js';
 import { PostSortBy } from '../../api/models/post-sort.enum.js';
 import { SortDirection } from '../../api/models/user-sort.enum.js';
 import { validatePagination } from '../helpers/validate-pagination.helper.js';
@@ -13,7 +14,7 @@ export class UserLoadersService {
 
   private readonly postLoaders = new Map<
     string,
-    DataLoader<number, PostModel[]>
+    DataLoader<number, PostsPageModel>
   >();
 
   loadPosts(
@@ -22,7 +23,7 @@ export class UserLoadersService {
     pageSize: number,
     sortBy: PostSortBy,
     sortDirection: SortDirection,
-  ): Promise<PostModel[]> {
+  ): Promise<PostsPageModel> {
     validatePagination(page, pageSize);
     const key = JSON.stringify([page, pageSize, sortBy, sortDirection]);
     let loader = this.postLoaders.get(key);
@@ -38,15 +39,18 @@ export class UserLoadersService {
     pageSize: number,
     sortBy: PostSortBy,
     sortDirection: SortDirection,
-  ): DataLoader<number, PostModel[]> {
-    return new DataLoader<number, PostModel[]>(async (userIds: number[]) => {
-      const posts = await this.postsQueryRepository.findPostPagesByUserIds(
-        userIds,
-        page,
-        pageSize,
-        sortBy,
-        sortDirection,
-      );
+  ): DataLoader<number, PostsPageModel> {
+    return new DataLoader<number, PostsPageModel>(async (userIds: number[]) => {
+      const [posts, counts] = await Promise.all([
+        this.postsQueryRepository.findPostPagesByUserIds(
+          userIds,
+          page,
+          pageSize,
+          sortBy,
+          sortDirection,
+        ),
+        this.postsQueryRepository.countPostsByUserIds(userIds),
+      ]);
 
       const postsMap = new Map<number, PostModel[]>();
       for (const post of posts) {
@@ -55,7 +59,16 @@ export class UserLoadersService {
         postsMap.set(post.userId, userPosts);
       }
 
-      return userIds.map((userId) => postsMap.get(userId) ?? []);
+      return userIds.map((userId) => {
+        const totalCount = counts.get(userId) ?? 0;
+        return {
+          items: postsMap.get(userId) ?? [],
+          page,
+          pageSize,
+          totalCount,
+          totalPages: totalCount === 0 ? 0 : Math.ceil(totalCount / pageSize),
+        };
+      });
     });
   }
 }

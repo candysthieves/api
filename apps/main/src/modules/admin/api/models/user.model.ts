@@ -1,6 +1,6 @@
 import { ObjectType, Field, ID } from '@nestjs/graphql';
-import { PostModel } from './post.model.js';
-import { UserPaymentModel } from '../../../user-accounts/api/models/user-payment.model.js';
+import { PostsPageModel } from './posts-page.model.js';
+import { UserPaymentsPageModel } from './user-payments-page.model.js';
 import { AvatarModel } from './avatar.model.js';
 
 @ObjectType('User')
@@ -35,9 +35,9 @@ export class UserModel {
   @Field(() => Date)
   createdAt: Date;
 
-  @Field(() => [PostModel], { nullable: 'itemsAndList' })
-  posts?: PostModel[];
+  @Field(() => PostsPageModel, { nullable: true })
+  posts?: PostsPageModel;
 
-  @Field(() => [UserPaymentModel], { nullable: 'itemsAndList' })
-  payments?: UserPaymentModel[];
+  @Field(() => UserPaymentsPageModel, { nullable: true })
+  payments?: UserPaymentsPageModel;
 }
