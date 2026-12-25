@@ -2,6 +2,7 @@ import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { AdminStatisticsType } from '../../../api/dto/get-admin-statistics-query.dto.js';
+import { AdminStatisticsMapper } from '../../../api/mappers/admin-statistics.mapper.js';
 import { AdminStatisticsViewType } from '../../../api/view-types/admin-statistics-view.type.js';
 import { AdminStatisticsRepository } from '../../../infrastructure/repositories/admin-repositories/admin-statistics.repository.js';
 
@@ -53,13 +54,6 @@ export class GetAdminStatisticsQueryHandler implements IQueryHandler<
       this.adminStatisticsRepository.getUsersByDay(prevStart, prevEnd),
     ]);
 
-    // Temporary +50% boost for testing charts
-    const boost = (items: typeof current) =>
-      items.map((item) => ({ ...item, count: Math.round(item.count * 1.5) }));
-
-    return {
-      current: boost(current),
-      previous: boost(previous),
-    };
+    return AdminStatisticsMapper.toView(current, previous);
   }
 }
