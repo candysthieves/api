@@ -44,6 +44,13 @@ type AdminPaymentsPage {
   totalCount: Int!
 }
 
+type Avatar {
+  fileId: String!
+  height: Int!
+  url: String!
+  width: Int!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -81,7 +88,16 @@ enum PostSortBy {
   USER_ID
 }
 
+type PostsPage {
+  items: [Post!]!
+  page: Int!
+  pageSize: Int!
+  totalCount: Int!
+  totalPages: Int!
+}
+
 type Query {
+  payments(page: Int! = 1, pageSize: Int! = 8, searchByUsername: String, sortBy: AdminPaymentSortBy! = DATE, sortDirection: SortDirection! = DESC): AdminPaymentsPage!
   user(id: Int!): User
   users(isBanned: Boolean, page: Int! = 1, pageSize: Int! = 8, searchByUsername: String, sortBy: UserSortBy = CREATED_AT, sortDirection: SortDirection = DESC): UsersPage!
 }
@@ -93,11 +109,13 @@ enum SortDirection {
 }
 
 type Subscription {
-  payments(page: Int! = 1, pageSize: Int! = 8, searchByUsername: String, sortBy: AdminPaymentSortBy! = DATE, sortDirection: SortDirection! = DESC): AdminPaymentsPage!
+  payments(page: Int! = 1, pageSize: Int! = 8, searchByUsername: String, skip: Boolean! = false, sortBy: AdminPaymentSortBy! = DATE, sortDirection: SortDirection! = DESC): AdminPaymentsPage!
   posts(page: Int = 1, pageSize: Int = 8, sortBy: PostSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [Post!]!
 }
 
 type User {
+  avatarPreviewUrl: Avatar
+  avatarUrl: Avatar
   createdAt: DateTime!
   email: String!
   firstName: String
@@ -105,8 +123,8 @@ type User {
   isBanned: Boolean!
   isVerified: Boolean!
   lastName: String
-  payments(page: Int! = 1, pageSize: Int! = 8, sortBy: UserPaymentSortBy, sortDirection: SortDirection = DESC): [UserPayment]
-  posts(page: Int! = 1, pageSize: Int! = 8, sortBy: PostSortBy = CREATED_AT, sortDirection: SortDirection = DESC): [Post]
+  payments(page: Int! = 1, pageSize: Int! = 8, sortBy: UserPaymentSortBy, sortDirection: SortDirection = DESC): UserPaymentsPage
+  posts(page: Int! = 1, pageSize: Int! = 8, sortBy: PostSortBy = CREATED_AT, sortDirection: SortDirection = DESC): PostsPage
   username: String!
 }
 
@@ -137,6 +155,14 @@ enum UserPaymentSortBy {
   PAYMENT_SERVICE
   PRICE
   SUBSCRIPTION_TYPE
+}
+
+type UserPaymentsPage {
+  items: [UserPayment!]!
+  page: Int!
+  pageSize: Int!
+  totalCount: Int!
+  totalPages: Int!
 }
 
 """Field to sort users by"""
