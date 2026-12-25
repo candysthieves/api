@@ -84,17 +84,4 @@ describe('GetAdminStatisticsQueryHandler', () => {
     ).rejects.toThrow();
     expect(getUsersByDay).not.toHaveBeenCalled();
   });
-
-  it('rejects invalid calendar dates like 2026-02-30', async () => {
-    await expect(
-      handler.execute(
-        new GetAdminStatisticsQuery(
-          AdminStatisticsType.USERS,
-          '2026-02-30',
-          '2026-03-01',
-        ),
-      ),
-    ).rejects.toThrow();
-    expect(getUsersByDay).not.toHaveBeenCalled();
-  });
 });

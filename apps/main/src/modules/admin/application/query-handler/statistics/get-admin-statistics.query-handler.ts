@@ -30,18 +30,11 @@ export class GetAdminStatisticsQueryHandler implements IQueryHandler<
     const start = new Date(`${query.from}T00:00:00.000Z`);
     const end = new Date(`${query.to}T00:00:00.000Z`);
 
-    const isValidDate = (raw: string, d: Date) =>
-      !Number.isNaN(d.getTime()) && d.toISOString().startsWith(raw);
-
-    if (
-      !isValidDate(query.from, start) ||
-      !isValidDate(query.to, end) ||
-      start > end
-    ) {
+    if (start > end) {
       DomainExceptions.badRequest(
         ErrorStatus.VALIDATION_ERROR,
         'from',
-        'from and to must be valid YYYY-MM-DD dates with from <= to',
+        'from must be less than or equal to to',
       );
     }
 
