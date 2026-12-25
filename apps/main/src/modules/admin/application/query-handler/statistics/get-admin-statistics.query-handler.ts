@@ -1,4 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import ms from 'ms';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
 import { AdminStatisticsType } from '../../../api/dto/get-admin-statistics-query.dto.js';
@@ -44,7 +45,7 @@ export class GetAdminStatisticsQueryHandler implements IQueryHandler<
       );
     }
 
-    const msPerDay = 86_400_000;
+    const msPerDay = ms('1d');
     const periodMs = end.getTime() - start.getTime() + msPerDay;
     const prevStart = new Date(start.getTime() - periodMs);
     const prevEnd = new Date(start.getTime() - msPerDay);
