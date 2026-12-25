@@ -24,6 +24,7 @@ import { PaymentsResolver } from '../src/modules/admin/api/resolvers/payments.re
 import { GetAdminPaymentsQueryHandler } from '../src/modules/admin/application/query-handler/payments/get-admin-payments.query-handler.js';
 import { AdminsRepository } from '../src/modules/admin/infrastructure/repositories/admin-repositories/admins.repository.js';
 import { PaymentsTcpService } from '../src/modules/payments/application/payments-tcp.service.js';
+import { UsersQueryRepository } from '../src/modules/user-accounts/infrastructure/repositories/user-repositories/users.query.repository.js';
 import { graphqlConfig } from '../src/setup/graphql.config.js';
 
 @Resolver()
@@ -55,6 +56,8 @@ describe('Admin payments GraphQL subscription', () => {
   let expiresAt: number;
   const pubSub = new PubSub();
   const getAdminPayments = jest.fn<PaymentsTcpService['getAdminPayments']>();
+  const findAvatarPreviewsByIds =
+    jest.fn<UsersQueryRepository['findAvatarPreviewsByIds']>();
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -68,6 +71,10 @@ describe('Admin payments GraphQL subscription', () => {
         GetAdminPaymentsQueryHandler,
         { provide: PAYMENTS_PUB_SUB, useValue: pubSub },
         { provide: PaymentsTcpService, useValue: { getAdminPayments } },
+        {
+          provide: UsersQueryRepository,
+          useValue: { findAvatarPreviewsByIds },
+        },
         {
           provide: JwtAdapter,
           useValue: {
@@ -95,6 +102,7 @@ describe('Admin payments GraphQL subscription', () => {
   });
 
   beforeEach(() => {
+    findAvatarPreviewsByIds.mockReset().mockResolvedValue([]);
     expiresAt = Math.floor(Date.now() / 1000) + 60;
     getAdminPayments.mockReset().mockImplementation((options) =>
       Promise.resolve({
@@ -122,7 +130,14 @@ describe('Admin payments GraphQL subscription', () => {
     const stream = client.iterate({
       query: `subscription {
         payments${args} {
-          items { id userId username status paymentService }
+          items {
+            id status paymentService
+            user {
+              userId
+              username
+              avatarPreviewUrl { fileId url width height }
+            }
+          }
           totalCount page pageSize
         }
       }`,
@@ -142,6 +157,7 @@ describe('Admin payments GraphQL subscription', () => {
     );
     for (const name of [
       'AdminPayment',
+      'AdminPaymentUser',
       'AdminPaymentSortBy',
       'AdminPaymentsPage',
     ]) {
@@ -154,6 +170,49 @@ describe('Admin payments GraphQL subscription', () => {
         .split('\n')
         .find((line) => line.trimStart().startsWith('payments('));
     expect(paymentsField(schema)).toBe(paymentsField(checkedIn));
+  });
+
+  it('matches previews by user ID and keeps payments without a preview', async () => {
+    const preview = {
+      fileId: 'preview-42',
+      url: 'https://example.com/42.webp',
+      width: 80,
+      height: 80,
+    };
+    findAvatarPreviewsByIds.mockResolvedValue([
+      { id: 43, avatarPreview: null },
+      { id: 42, avatarPreview: preview },
+    ]);
+    getAdminPayments.mockResolvedValueOnce({
+      data: {
+        items: [
+          payment,
+          { ...payment, id: 'p2', userId: '43' },
+          { ...payment, id: 'p3', userId: '44' },
+          { ...payment, id: 'p4' },
+        ],
+        totalCount: 4,
+        page: 1,
+        pageSize: 8,
+      },
+      error: null,
+    });
+    const { client, stream, readNext } = subscribe('admin');
+    try {
+      expect((await readNext())?.data?.payments).toMatchObject({
+        items: [
+          { id: 'p1', user: { userId: '42', avatarPreviewUrl: preview } },
+          { id: 'p2', user: { userId: '43', avatarPreviewUrl: null } },
+          { id: 'p3', user: { userId: '44', avatarPreviewUrl: null } },
+          { id: 'p4', user: { userId: '42', avatarPreviewUrl: preview } },
+        ],
+      });
+      expect(findAvatarPreviewsByIds).toHaveBeenCalledTimes(1);
+      expect(findAvatarPreviewsByIds).toHaveBeenCalledWith([42, 43, 44]);
+    } finally {
+      await stream.return?.();
+      await client.dispose();
+    }
   });
 
   it('returns the default page and catches a change during the first read', async () => {
@@ -178,8 +237,7 @@ describe('Admin payments GraphQL subscription', () => {
         items: [
           {
             id: 'p1',
-            userId: '42',
-            username: 'Ana',
+            user: { userId: '42', username: 'Ana', avatarPreviewUrl: null },
             status: 'PENDING',
             paymentService: 'STRIPE',
           },

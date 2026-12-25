@@ -3,6 +3,7 @@ import type {
   PaymentHistoryStatus,
   SubscriptionHistoryItemContract,
 } from '@libs/contracts';
+import type { User } from '../../../../generated/prisma/client.js';
 import {
   PaymentHistoryStatusEnum,
   UserPaymentModel,
@@ -20,13 +21,20 @@ const PAYMENT_STATUSES: Record<PaymentHistoryStatus, PaymentHistoryStatusEnum> =
 export class UserPaymentsMapper {
   static toGraphQLAdminPaymentsPage(
     page: AdminPaymentsPageContract,
+    users: Pick<User, 'id' | 'avatarPreview'>[],
   ): AdminPaymentsPageModel {
+    const previews = new Map(
+      users.map(({ id, avatarPreview }) => [String(id), avatarPreview]),
+    );
     return {
       ...page,
       items: page.items.map((payment) => ({
         ...this.toGraphQLUserPaymentModel(payment),
-        userId: payment.userId,
-        username: payment.username,
+        user: {
+          userId: payment.userId,
+          username: payment.username,
+          avatarPreviewUrl: previews.get(payment.userId) ?? null,
+        },
       })),
     };
   }

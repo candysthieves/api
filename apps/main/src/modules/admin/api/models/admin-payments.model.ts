@@ -1,4 +1,5 @@
 import { Field, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { PostFileModel } from '../../../user-accounts/api/models/post-file.model.js';
 import { UserPaymentModel } from '../../../user-accounts/api/models/user-payment.model.js';
 
 export enum AdminPaymentSortBy {
@@ -10,13 +11,22 @@ export enum AdminPaymentSortBy {
 
 registerEnumType(AdminPaymentSortBy, { name: 'AdminPaymentSortBy' });
 
-@ObjectType('AdminPayment')
-export class AdminPaymentModel extends UserPaymentModel {
+@ObjectType('AdminPaymentUser')
+export class AdminPaymentUserModel {
   @Field(() => ID)
   userId: string;
 
   @Field(() => String)
   username: string;
+
+  @Field(() => PostFileModel, { nullable: true })
+  avatarPreviewUrl: PostFileModel | null;
+}
+
+@ObjectType('AdminPayment')
+export class AdminPaymentModel extends UserPaymentModel {
+  @Field(() => AdminPaymentUserModel)
+  user: AdminPaymentUserModel;
 }
 
 @ObjectType('AdminPaymentsPage')

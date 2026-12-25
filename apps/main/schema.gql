@@ -21,8 +21,7 @@ type AdminPayment {
   subscriptionEndDate: String
   subscriptionName: String!
   subscriptionType: String!
-  userId: ID!
-  username: String!
+  user: AdminPaymentUser!
 }
 
 enum AdminPaymentSortBy {
@@ -30,6 +29,12 @@ enum AdminPaymentSortBy {
   DATE
   PAYMENT_METHOD
   USERNAME
+}
+
+type AdminPaymentUser {
+  avatarPreviewUrl: PostFile
+  userId: ID!
+  username: String!
 }
 
 type AdminPaymentsPage {

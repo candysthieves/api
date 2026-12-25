@@ -57,6 +57,15 @@ export class UsersQueryRepository {
     return this.prismaUser.findUnique({ where: { id: userId } });
   }
 
+  async findAvatarPreviewsByIds(userIds: number[]) {
+    if (!userIds.length) return [];
+
+    return this.prismaUser.findMany({
+      where: { id: { in: userIds } },
+      select: { id: true, avatarPreview: true },
+    });
+  }
+
   async findUsers(
     page: number,
     pageSize: number,
