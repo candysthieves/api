@@ -1,6 +1,6 @@
 import { Inject, UseGuards } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
-import { Args, Context, Int, Resolver, Subscription } from '@nestjs/graphql';
+import { Args, Context, Int, Query, Resolver, Subscription } from '@nestjs/graphql';
 import { PubSub } from 'graphql-subscriptions';
 import {
   PAYMENTS_CHANGED_EVENT,
@@ -28,6 +28,37 @@ export class PaymentsResolver {
     private readonly queryBus: QueryBus,
     @Inject(PAYMENTS_PUB_SUB) private readonly pubSub: PubSub,
   ) {}
+
+  @Query(() => AdminPaymentsPageModel, { name: 'payments' })
+  paymentsQuery(
+    @Args('page', { type: () => Int, defaultValue: 1 }) page: number,
+    @Args('pageSize', { type: () => Int, defaultValue: 8 }) pageSize: number,
+    @Args('searchByUsername', { type: () => String, nullable: true })
+    searchByUsername: string | null | undefined,
+    @Args('sortBy', {
+      type: () => AdminPaymentSortBy,
+      defaultValue: AdminPaymentSortBy.DATE,
+    })
+    sortBy: AdminPaymentSortBy,
+    @Args('sortDirection', {
+      type: () => SortDirection,
+      defaultValue: SortDirection.DESC,
+    })
+    sortDirection: SortDirection,
+  ): Promise<AdminPaymentsPageModel> {
+    validatePagination(page, pageSize);
+    const query = new GetAdminPaymentsQuery({
+      page,
+      pageSize,
+      searchByUsername: searchByUsername?.trim() || undefined,
+      sortBy,
+      sortDirection,
+    });
+
+    return this.queryBus.execute<GetAdminPaymentsQuery, AdminPaymentsPageModel>(
+      query,
+    );
+  }
 
   @Subscription(() => AdminPaymentsPageModel, {
     name: 'payments',
