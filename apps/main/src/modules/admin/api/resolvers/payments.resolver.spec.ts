@@ -7,6 +7,7 @@ jest.mock('@nestjs/graphql', () => {
     ID: Symbol('ID'),
     Int: Symbol('Int'),
     ObjectType: noopDecorator,
+    Query: noopDecorator,
     Resolver: noopDecorator,
     Subscription: noopDecorator,
     registerEnumType: jest.fn(),
@@ -99,5 +100,58 @@ describe('PaymentsResolver', () => {
 
     const returned = await iterator.return?.();
     expect(returned).toEqual({ done: true, value: undefined });
+  });
+
+  it('executes GetAdminPaymentsQuery with trimmed searchByUsername for paymentsQuery', async () => {
+    const queryBus = {
+      execute: jest.fn().mockResolvedValue(pageStub),
+    } as unknown as QueryBus;
+    const pubSub = new PubSub();
+    const resolver = new PaymentsResolver(queryBus, pubSub);
+
+    const result = await resolver.paymentsQuery(
+      2,
+      10,
+      '  alice  ',
+      AdminPaymentSortBy.AMOUNT,
+      SortDirection.ASC,
+    );
+
+    expect(result).toEqual(pageStub);
+    expect(queryBus.execute).toHaveBeenCalledWith(
+      new GetAdminPaymentsQuery({
+        page: 2,
+        pageSize: 10,
+        searchByUsername: 'alice',
+        sortBy: AdminPaymentSortBy.AMOUNT,
+        sortDirection: SortDirection.ASC,
+      }),
+    );
+  });
+
+  it('passes undefined searchByUsername when whitespace-only', async () => {
+    const queryBus = {
+      execute: jest.fn().mockResolvedValue(pageStub),
+    } as unknown as QueryBus;
+    const pubSub = new PubSub();
+    const resolver = new PaymentsResolver(queryBus, pubSub);
+
+    await resolver.paymentsQuery(
+      1,
+      8,
+      '   ',
+      AdminPaymentSortBy.DATE,
+      SortDirection.DESC,
+    );
+
+    expect(queryBus.execute).toHaveBeenCalledWith(
+      new GetAdminPaymentsQuery({
+        page: 1,
+        pageSize: 8,
+        searchByUsername: undefined,
+        sortBy: AdminPaymentSortBy.DATE,
+        sortDirection: SortDirection.DESC,
+      }),
+    );
   });
 });
