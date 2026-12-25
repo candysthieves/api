@@ -12,8 +12,9 @@ import { PostsRepository } from '../../../infrastructure/repositories/post-repos
 export class UpdatePostCommand {
   constructor(
     public readonly postId: string,
-    public readonly userId: number,
+    public readonly userId: number | undefined,
     public readonly description: string,
+    public readonly isAdmin = false,
   ) {}
 }
 
@@ -35,7 +36,7 @@ export class UpdatePostUseCase implements ICommandHandler<UpdatePostCommand> {
       );
     }
 
-    if (post.userId !== command.userId) {
+    if (!command.isAdmin && post.userId !== command.userId) {
       DomainExceptions.forbidden(
         ErrorStatus.POST_ACCESS_FORBIDDEN,
         'postId',

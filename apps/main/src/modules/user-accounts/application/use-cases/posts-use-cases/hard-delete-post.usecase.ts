@@ -12,7 +12,8 @@ import { PostsRepository } from '../../../infrastructure/repositories/post-repos
 export class HardDeletePostCommand {
   constructor(
     public readonly postId: string,
-    public readonly userId: number,
+    public readonly userId?: number,
+    public readonly isAdmin = false,
   ) {}
 }
 
@@ -34,7 +35,7 @@ export class HardDeletePostUseCase implements ICommandHandler<HardDeletePostComm
       );
     }
 
-    if (post.userId !== command.userId) {
+    if (!command.isAdmin && post.userId !== command.userId) {
       DomainExceptions.forbidden(
         ErrorStatus.POST_ACCESS_FORBIDDEN,
         'postId',

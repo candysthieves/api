@@ -21,6 +21,7 @@ import { CreatePostCommand } from '../../application/use-cases/posts-use-cases/c
 import { AccessTokenGuard } from '../guards/access-token.guard.js';
 import { User } from '../decorators/user.decorator.js';
 import { type JwtAccessPayload } from '../../../../core/types/jwt-payload.type.js';
+import { hasAdminPermission } from '../../../../core/helpers/has-admin-permission.helper.js';
 import { CreatePostDto } from '../dto/posts/create-post.dto.js';
 import { ApiCreatePost } from '../../../../core/swagger/posts-dto/create-post.swagger.js';
 import { GetAllPostsQuery } from '../../application/query-handler/posts/get-all-posts.query-handler.js';
@@ -149,8 +150,15 @@ export class PostController {
     @Body() updateDto: UpdatePostDto,
     @User() user: JwtAccessPayload,
   ): Promise<void> {
+    const isAdmin = hasAdminPermission(user, 'posts:update');
+
     await this.commandBus.execute<UpdatePostCommand, void>(
-      new UpdatePostCommand(postId, user.userId, updateDto.description),
+      new UpdatePostCommand(
+        postId,
+        isAdmin ? undefined : user.userId,
+        updateDto.description,
+        isAdmin,
+      ),
     );
   }
 
@@ -162,8 +170,14 @@ export class PostController {
     @Param('postId', ParseUUIDPipe) postId: string,
     @User() user: JwtAccessPayload,
   ): Promise<void> {
+    const isAdmin = hasAdminPermission(user, 'posts:delete');
+
     await this.commandBus.execute<HardDeletePostCommand, void>(
-      new HardDeletePostCommand(postId, user.userId),
+      new HardDeletePostCommand(
+        postId,
+        isAdmin ? undefined : user.userId,
+        isAdmin,
+      ),
     );
   }
 
