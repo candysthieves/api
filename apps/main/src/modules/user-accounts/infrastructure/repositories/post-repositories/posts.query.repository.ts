@@ -257,19 +257,34 @@ export class PostsQueryRepository {
     pageSize: number = 8,
     sortBy: 'description' | 'userId' | 'createdAt' = 'createdAt',
     sortDirection: 'asc' | 'desc' = 'desc',
+    searchByUsername?: string,
   ) {
     const safePage = Math.max(1, page);
     const safePageSize = Math.max(1, pageSize);
+    const where: Prisma.PostWhereInput = {
+      willBeDeleted: null,
+      ...(searchByUsername && {
+        user: {
+          username: {
+            contains: searchByUsername,
+            mode: 'insensitive',
+          },
+        },
+      }),
+    };
 
-    return this.prismaPost.findMany({
-      where: {
-        willBeDeleted: null,
-      },
-      orderBy: {
-        [sortBy]: sortDirection,
-      },
-      skip: (safePage - 1) * safePageSize,
-      take: safePageSize,
-    });
+    const [items, totalCount] = await Promise.all([
+      this.prismaPost.findMany({
+        where,
+        orderBy: {
+          [sortBy]: sortDirection,
+        },
+        skip: (safePage - 1) * safePageSize,
+        take: safePageSize,
+      }),
+      this.prismaPost.count({ where }),
+    ]);
+
+    return { items, totalCount };
   }
 }
