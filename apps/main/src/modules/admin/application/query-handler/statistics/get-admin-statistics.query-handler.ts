@@ -1,0 +1,53 @@
+import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import ms from 'ms';
+import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
+import { ErrorStatus } from '../../../../../core/exceptions/domain-exception-code.js';
+import { AdminStatisticsType } from '../../../api/dto/get-admin-statistics-query.dto.js';
+import { AdminStatisticsMapper } from '../../../api/mappers/admin-statistics.mapper.js';
+import { AdminStatisticsViewType } from '../../../api/view-types/admin-statistics-view.type.js';
+import { AdminStatisticsRepository } from '../../../infrastructure/repositories/admin-repositories/admin-statistics.repository.js';
+
+export class GetAdminStatisticsQuery {
+  constructor(
+    public readonly type: AdminStatisticsType,
+    public readonly from: string,
+    public readonly to: string,
+  ) {}
+}
+
+@QueryHandler(GetAdminStatisticsQuery)
+export class GetAdminStatisticsQueryHandler implements IQueryHandler<
+  GetAdminStatisticsQuery,
+  AdminStatisticsViewType
+> {
+  constructor(
+    private readonly adminStatisticsRepository: AdminStatisticsRepository,
+  ) {}
+
+  async execute(
+    query: GetAdminStatisticsQuery,
+  ): Promise<AdminStatisticsViewType> {
+    const start = new Date(`${query.from}T00:00:00.000Z`);
+    const end = new Date(`${query.to}T00:00:00.000Z`);
+
+    if (start > end) {
+      DomainExceptions.badRequest(
+        ErrorStatus.VALIDATION_ERROR,
+        'from',
+        'from must be less than or equal to to',
+      );
+    }
+
+    const msPerDay = ms('1d');
+    const periodMs = end.getTime() - start.getTime() + msPerDay;
+    const prevStart = new Date(start.getTime() - periodMs);
+    const prevEnd = new Date(start.getTime() - msPerDay);
+
+    const [current, previous] = await Promise.all([
+      this.adminStatisticsRepository.getUsersByDay(start, end),
+      this.adminStatisticsRepository.getUsersByDay(prevStart, prevEnd),
+    ]);
+
+    return AdminStatisticsMapper.toView(current, previous);
+  }
+}
