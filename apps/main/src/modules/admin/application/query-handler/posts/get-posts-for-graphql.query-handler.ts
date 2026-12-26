@@ -1,7 +1,7 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { PostsQueryRepository } from '../../../../user-accounts/infrastructure/repositories/post-repositories/posts.query.repository.js';
 import { PostsMapper } from '../../../../user-accounts/api/mappers/posts.mapper.js';
-import { PostModel } from '../../../api/models/post.model.js';
+import { PostsPageModel } from '../../../api/models/posts-page.model.js';
 import { PostSortBy } from '../../../api/models/post-sort.enum.js';
 import { SortDirection } from '../../../api/models/user-sort.enum.js';
 
@@ -11,13 +11,15 @@ export class GetPostsForGraphQLQuery {
     public readonly pageSize: number = 8,
     public readonly sortBy: PostSortBy = PostSortBy.CREATED_AT,
     public readonly sortDirection: SortDirection = SortDirection.DESC,
+    public readonly searchByUsername?: string,
   ) {}
 }
 
 @QueryHandler(GetPostsForGraphQLQuery)
-export class GetPostsForGraphQLQueryHandler
-  implements IQueryHandler<GetPostsForGraphQLQuery, PostModel[]>
-{
+export class GetPostsForGraphQLQueryHandler implements IQueryHandler<
+  GetPostsForGraphQLQuery,
+  PostsPageModel
+> {
   constructor(private readonly postsQueryRepository: PostsQueryRepository) {}
 
   async execute({
@@ -25,13 +27,23 @@ export class GetPostsForGraphQLQueryHandler
     pageSize,
     sortBy,
     sortDirection,
-  }: GetPostsForGraphQLQuery): Promise<PostModel[]> {
-    const posts = await this.postsQueryRepository.findManyForGraphQL(
+    searchByUsername,
+  }: GetPostsForGraphQLQuery): Promise<PostsPageModel> {
+    const { items, totalCount } =
+      await this.postsQueryRepository.findManyForGraphQL(
+        page,
+        pageSize,
+        sortBy,
+        sortDirection,
+        searchByUsername,
+      );
+
+    return {
+      items: items.map((p) => PostsMapper.toGraphQLPostModel(p)),
+      totalCount,
+      totalPages: Math.ceil(totalCount / pageSize),
       page,
       pageSize,
-      sortBy,
-      sortDirection,
-    );
-    return posts.map((p) => PostsMapper.toGraphQLPostModel(p));
+    };
   }
 }
