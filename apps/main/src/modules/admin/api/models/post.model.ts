@@ -24,3 +24,21 @@ export class PostModel {
   @Field(() => Date)
   updatedAt: Date;
 }
+
+@ObjectType('AdminPostUser')
+export class AdminPostUserModel {
+  @Field(() => ID)
+  userId: string;
+
+  @Field(() => String)
+  username: string;
+
+  @Field(() => PostFileModel, { nullable: true })
+  avatarPreviewUrl: PostFileModel | null;
+}
+
+@ObjectType('AdminPost')
+export class AdminPostModel extends PostModel {
+  @Field(() => AdminPostUserModel)
+  user: AdminPostUserModel;
+}

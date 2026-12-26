@@ -276,6 +276,15 @@ export class PostsQueryRepository {
     const [items, totalCount] = await Promise.all([
       this.prismaPost.findMany({
         where,
+        include: {
+          user: {
+            select: {
+              id: true,
+              username: true,
+              avatarPreview: true,
+            },
+          },
+        },
         orderBy: {
           [sortBy]: sortDirection,
         },
