@@ -9,8 +9,10 @@ import { PostWithAuthorViewType } from '../view-types/posts/post-with-author-vie
 import { GetAllPostsViewType } from '../view-types/posts/get-posts-view.type.js';
 import { GetUserPostsViewType } from '../view-types/posts/get-user-posts-view.type.js';
 import { UserViewerStatus } from '../../../../core/enums/user-viewer-status.enum.js';
-import { Post } from '../../../../generated/prisma/client.js';
-import { PostModel } from '../../../admin/api/models/post.model.js';
+import {
+  AdminPostModel,
+  PostModel,
+} from '../../../admin/api/models/post.model.js';
 
 export class PostsMapper {
   static toAuthorView(author: PostAuthor): PostAuthorViewType {
@@ -72,48 +74,26 @@ export class PostsMapper {
     };
   }
 
-  static toGraphQLPostModel(
-    post: Pick<
-      Post,
-      | 'id'
-      | 'description'
-      | 'images'
-      | 'preview'
-      | 'userId'
-      | 'createdAt'
-      | 'updatedAt'
-    >,
-  ): PostModel {
-    const images = Array.isArray(post.images)
-      ? (post.images as Array<any>).map((img) =>
-          img
-            ? {
-                fileId: img.fileId,
-                url: img.url,
-                width: img.width,
-                height: img.height,
-              }
-            : null,
-        )
-      : [];
-
-    const preview = post.preview
-      ? {
-          fileId: (post.preview as any).fileId,
-          url: (post.preview as any).url,
-          width: (post.preview as any).width,
-          height: (post.preview as any).height,
-        }
-      : null;
-
+  static toGraphQLPostModel(post: PostModel): PostModel {
     return {
       id: post.id,
       description: post.description,
-      images,
-      preview,
+      images: post.images,
+      preview: post.preview,
       userId: post.userId,
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
+    };
+  }
+
+  static toGraphQLAdminPostModel(post: PostWithAuthor): AdminPostModel {
+    return {
+      ...this.toGraphQLPostModel(post),
+      user: {
+        userId: String(post.user.id),
+        username: post.user.username,
+        avatarPreviewUrl: post.user.avatarPreview ?? null,
+      },
     };
   }
 }

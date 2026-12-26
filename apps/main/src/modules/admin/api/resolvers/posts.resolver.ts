@@ -7,7 +7,7 @@ import { AdminGuard } from '../guards/admin.guard.js';
 import { PermissionsGuard } from '../guards/permissions.guard.js';
 import { Permissions } from '../decorators/require-permissions.decorator.js';
 import { PostModel } from '../models/post.model.js';
-import { PostsPageModel } from '../models/posts-page.model.js';
+import { AdminPostsPageModel } from '../models/posts-page.model.js';
 import { PostSortBy } from '../models/post-sort.enum.js';
 import { SortDirection } from '../models/user-sort.enum.js';
 import { GetPostsForGraphQLQuery } from '../../application/query-handler/posts/get-posts-for-graphql.query-handler.js';
@@ -24,7 +24,7 @@ export class PostsResolver {
     @Inject(POSTS_PUB_SUB) private readonly pubSub: PubSub,
   ) {}
 
-  @Subscription(() => PostsPageModel, { name: 'posts' })
+  @Subscription(() => AdminPostsPageModel, { name: 'posts' })
   async *posts(
     @Args('page', { type: () => Int, defaultValue: 1 })
     page: number,
@@ -42,7 +42,7 @@ export class PostsResolver {
       defaultValue: SortDirection.DESC,
     })
     sortDirection?: SortDirection,
-  ): AsyncGenerator<{ posts: PostsPageModel }> {
+  ): AsyncGenerator<{ posts: AdminPostsPageModel }> {
     validatePagination(page, pageSize);
     const query = new GetPostsForGraphQLQuery(
       page,
@@ -55,7 +55,7 @@ export class PostsResolver {
     yield {
       posts: await this.queryBus.execute<
         GetPostsForGraphQLQuery,
-        PostsPageModel
+        AdminPostsPageModel
       >(query),
     };
 
@@ -67,7 +67,7 @@ export class PostsResolver {
         yield {
           posts: await this.queryBus.execute<
             GetPostsForGraphQLQuery,
-            PostsPageModel
+            AdminPostsPageModel
           >(query),
         };
       }
