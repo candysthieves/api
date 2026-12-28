@@ -17,6 +17,7 @@ import { SseService } from '../../sse/sse.service.js';
 import { UsersService } from '../../../modules/user-accounts/application/services/users.service.js';
 import type { InboxEvent } from '../../../generated/prisma/client.js';
 import { PAYMENTS_CHANGED_EVENT } from '../admin-payments-events.constants.js';
+import { POSTS_CHANGED_EVENT } from '../admin-posts-events.constants.js';
 
 describe('InboxService payment completion', () => {
   const paymentId = 'fb79ce65-2c9e-401d-9554-0328ed13d155';
@@ -26,6 +27,7 @@ describe('InboxService payment completion', () => {
   let inbox: InboxService;
   let sse: SseService;
   let publishAdminPayments: jest.SpyInstance<Promise<void>, [string, unknown]>;
+  let publishAdminPosts: jest.SpyInstance<Promise<void>, [string, unknown]>;
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -44,6 +46,8 @@ describe('InboxService payment completion', () => {
     };
     const paymentsPubSub = new PubSub();
     publishAdminPayments = jest.spyOn(paymentsPubSub, 'publish');
+    const postsPubSub = new PubSub();
+    publishAdminPosts = jest.spyOn(postsPubSub, 'publish');
     inbox = new InboxService(
       {} as ConstructorParameters<typeof InboxService>[0],
       sse,
@@ -51,6 +55,7 @@ describe('InboxService payment completion', () => {
       posts as unknown as ConstructorParameters<typeof InboxService>[3],
       users,
       paymentsPubSub,
+      postsPubSub,
     );
   });
 
@@ -141,7 +146,24 @@ describe('InboxService payment completion', () => {
     expect(received).toEqual([
       { type: 'post-media-updated', data: { postId: 'post' } },
     ]);
+    expect(publishAdminPosts).toHaveBeenCalledWith(POSTS_CHANGED_EVENT, {});
     expect(repository.update).not.toHaveBeenCalled();
+    subscription.unsubscribe();
+  });
+
+  it('does not notify admin posts subscription until all post images are ready', async () => {
+    event = {
+      type: 'post.image.updated',
+      data: { postId: 'post', index: 0, image: {}, preview: {} },
+    };
+    posts.updateImage.mockResolvedValueOnce(false);
+    const received: unknown[] = [];
+    const subscription = sse
+      .getEvents()
+      .subscribe((value) => received.push(value));
+    await inbox.processPending();
+    expect(received).toEqual([]);
+    expect(publishAdminPosts).not.toHaveBeenCalled();
     subscription.unsubscribe();
   });
 });
