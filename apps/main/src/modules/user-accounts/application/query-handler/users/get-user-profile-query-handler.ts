@@ -26,7 +26,8 @@ export class GetUserProfileQueryHandler implements IQueryHandler<
     currentUserId,
     userId,
   }: GetUserProfileQuery): Promise<GetUserProfileType> {
-    const user = await this.usersQueryRepository.findByIdOrNotFound(userId);
+    const user =
+      await this.usersQueryRepository.findByIdWithBanReasonOrNotFound(userId);
 
     const viewerStatus = getViewerStatus(user.id, currentUserId);
 

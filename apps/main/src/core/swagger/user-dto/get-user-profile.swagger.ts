@@ -37,6 +37,9 @@ export function ApiGetUserProfile() {
           'followingCount',
           'publicationsCount',
           'viewerStatus',
+          'isVerified',
+          'isBanned',
+          'banReason',
         ],
         properties: {
           id: {
@@ -107,6 +110,9 @@ export function ApiGetUserProfile() {
             enum: Object.values(UserViewerStatus),
             example: UserViewerStatus.USER,
           },
+          isVerified: { type: 'boolean', example: false },
+          isBanned: { type: 'boolean', example: false },
+          banReason: { type: 'string', nullable: true, example: null },
         },
         example: {
           id: '42',
@@ -129,6 +135,9 @@ export function ApiGetUserProfile() {
           followingCount: 0,
           publicationsCount: 12,
           viewerStatus: UserViewerStatus.USER,
+          isVerified: false,
+          isBanned: false,
+          banReason: null,
         },
       },
     }),

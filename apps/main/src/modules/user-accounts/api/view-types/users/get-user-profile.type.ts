@@ -17,4 +17,8 @@ export type GetUserProfileType = {
   publicationsCount: number;
 
   viewerStatus: UserViewerStatus;
+
+  isVerified: boolean;
+  isBanned: boolean;
+  banReason: string | null;
 };
