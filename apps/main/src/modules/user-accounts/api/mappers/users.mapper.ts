@@ -38,7 +38,7 @@ export class UsersMapper {
   }
 
   static toGetUserProfileView(
-    user: User,
+    user: User & { banReason?: { name: string } | null },
     publicationsCount: number,
     viewerStatus: UserViewerStatus,
   ): GetUserProfileType {
@@ -55,6 +55,10 @@ export class UsersMapper {
       publicationsCount,
 
       viewerStatus,
+
+      isVerified: user.isPavelDurov,
+      isBanned: user.isBanned,
+      banReason: user.isBanned ? (user.banReason?.name ?? null) : null,
     };
   }
 
