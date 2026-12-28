@@ -10,7 +10,7 @@ import { RabbitMqModule } from './rabbitmq/rabbitmq.module.js';
 import { SseController } from './sse/sse.controller.js';
 import { SseService } from './sse/sse.service.js';
 import { PubSub } from 'graphql-subscriptions';
-import { POSTS_PUB_SUB } from '../modules/admin/api/resolvers/posts.resolver.js';
+import { POSTS_PUB_SUB } from './events/admin-posts-events.constants.js';
 import { PAYMENTS_PUB_SUB } from './events/admin-payments-events.constants.js';
 
 //глобальный модуль для провайдеров и модулей необходимых во всех частях приложения (например LoggerService, CqrsModule, etc...)

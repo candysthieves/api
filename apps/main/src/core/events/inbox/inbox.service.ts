@@ -16,6 +16,10 @@ import {
   PAYMENTS_CHANGED_EVENT,
   PAYMENTS_PUB_SUB,
 } from '../admin-payments-events.constants.js';
+import {
+  POSTS_CHANGED_EVENT,
+  POSTS_PUB_SUB,
+} from '../admin-posts-events.constants.js';
 
 // Применяет результаты обработки файлов и платежей.
 @Injectable()
@@ -27,6 +31,7 @@ export class InboxService {
     private readonly postsService: PostsService,
     private readonly usersService: UsersService,
     @Inject(PAYMENTS_PUB_SUB) private readonly paymentsPubSub: PubSub,
+    @Inject(POSTS_PUB_SUB) private readonly postsPubSub: PubSub,
   ) {}
 
   async accept(
@@ -97,5 +102,6 @@ export class InboxService {
     if (!isPostReady) return;
 
     this.sseService.emitPostMediaUpdated(data.postId);
+    await this.postsPubSub.publish(POSTS_CHANGED_EVENT, {});
   }
 }

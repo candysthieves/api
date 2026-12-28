@@ -1,12 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Optional } from '@nestjs/common';
-import { PubSub } from 'graphql-subscriptions';
-import {
-  POSTS_CHANGED_EVENT,
-  POSTS_PUB_SUB,
-} from '../../../../admin/api/resolvers/posts.resolver.js';
 import { PostsRepository } from '../../../infrastructure/repositories/post-repositories/posts.repository.js';
 import { CreatePostLocationDto } from '../../../api/dto/posts/create-post.dto.js';
+import { PostsMapper } from '../../../api/mappers/posts.mapper.js';
 import { MediaStatus, Prisma } from '../../../../../generated/prisma/client.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { Logger } from '@nestjs/common';
@@ -31,7 +26,6 @@ export class CreatePostUseCase implements ICommandHandler<CreatePostCommand> {
   constructor(
     private readonly postRepository: PostsRepository,
     private readonly outbox: OutboxService,
-    @Optional() @Inject(POSTS_PUB_SUB) private readonly pubSub?: PubSub,
   ) {}
 
   async execute(command: CreatePostCommand): Promise<{ postId: string }> {
@@ -58,8 +52,7 @@ export class CreatePostUseCase implements ICommandHandler<CreatePostCommand> {
       }
       throw error;
     }
-    await this.pubSub?.publish(POSTS_CHANGED_EVENT, {});
-    return { postId: post.id };
+    return PostsMapper.toCreatedPostView(post.id);
   }
 
   private validateFiles(files: Express.Multer.File[]): void {

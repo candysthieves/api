@@ -32,7 +32,8 @@ import { GetPostsForGraphQLQuery } from '../../application/query-handler/posts/g
 import { PostSortBy } from '../models/post-sort.enum.js';
 import { PostsPageModel } from '../models/posts-page.model.js';
 import { SortDirection } from '../models/user-sort.enum.js';
-import { POSTS_CHANGED_EVENT, PostsResolver } from './posts.resolver.js';
+import { PostsResolver } from './posts.resolver.js';
+import { POSTS_CHANGED_EVENT } from '../../../../core/events/admin-posts-events.constants.js';
 
 describe('PostsResolver', () => {
   const pageStub: PostsPageModel = {

@@ -1,0 +1,2 @@
+export const POSTS_PUB_SUB = 'POSTS_PUB_SUB';
+export const POSTS_CHANGED_EVENT = 'POSTS_CHANGED';

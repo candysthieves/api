@@ -11,9 +11,10 @@ import { AdminPostsPageModel } from '../models/posts-page.model.js';
 import { PostSortBy } from '../models/post-sort.enum.js';
 import { SortDirection } from '../models/user-sort.enum.js';
 import { GetPostsForGraphQLQuery } from '../../application/query-handler/posts/get-posts-for-graphql.query-handler.js';
-
-export const POSTS_PUB_SUB = 'POSTS_PUB_SUB';
-export const POSTS_CHANGED_EVENT = 'POSTS_CHANGED';
+import {
+  POSTS_CHANGED_EVENT,
+  POSTS_PUB_SUB,
+} from '../../../../core/events/admin-posts-events.constants.js';
 
 @Resolver(() => PostModel)
 @UseGuards(AdminGuard, PermissionsGuard)
