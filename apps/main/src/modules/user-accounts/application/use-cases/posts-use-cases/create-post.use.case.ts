@@ -1,6 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { PostsRepository } from '../../../infrastructure/repositories/post-repositories/posts.repository.js';
 import { CreatePostLocationDto } from '../../../api/dto/posts/create-post.dto.js';
+import { PostsMapper } from '../../../api/mappers/posts.mapper.js';
 import { MediaStatus, Prisma } from '../../../../../generated/prisma/client.js';
 import { DomainExceptions } from '../../../../../core/exceptions/domain-exceptions.js';
 import { Logger } from '@nestjs/common';
@@ -51,7 +52,7 @@ export class CreatePostUseCase implements ICommandHandler<CreatePostCommand> {
       }
       throw error;
     }
-    return { postId: post.id };
+    return PostsMapper.toCreatedPostView(post.id);
   }
 
   private validateFiles(files: Express.Multer.File[]): void {

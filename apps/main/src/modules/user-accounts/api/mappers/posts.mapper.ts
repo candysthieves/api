@@ -15,6 +15,10 @@ import {
 } from '../../../admin/api/models/post.model.js';
 
 export class PostsMapper {
+  static toCreatedPostView(postId: string): { postId: string } {
+    return { postId };
+  }
+
   static toAuthorView(author: PostAuthor): PostAuthorViewType {
     return {
       id: String(author.id),
