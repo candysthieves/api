@@ -12,7 +12,7 @@ import { AdminStatisticsViewType } from '../view-types/admin-statistics-view.typ
 @ApiTags('Admins')
 @ApiBearerAuth('accessToken')
 @UseGuards(AdminGuard, PermissionsGuard)
-@Permissions('X')
+@Permissions('statistics:read')
 @Controller('admin/statistics')
 export class AdminStatisticsController {
   constructor(private readonly queryBus: QueryBus) {}
