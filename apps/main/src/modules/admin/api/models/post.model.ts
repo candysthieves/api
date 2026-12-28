@@ -35,6 +35,9 @@ export class AdminPostUserModel {
 
   @Field(() => PostFileModel, { nullable: true })
   avatarPreviewUrl: PostFileModel | null;
+
+  @Field(() => Boolean)
+  isBanned: boolean;
 }
 
 @ObjectType('AdminPost')

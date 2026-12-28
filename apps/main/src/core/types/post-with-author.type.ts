@@ -10,3 +10,9 @@ export type PostAuthor = {
 export type PostWithAuthor = Post & {
   user: PostAuthor;
 };
+
+export type AdminPostWithAuthor = PostWithAuthor & {
+  user: PostAuthor & {
+    isBanned: boolean;
+  };
+};

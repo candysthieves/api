@@ -282,6 +282,7 @@ export class PostsQueryRepository {
               id: true,
               username: true,
               avatarPreview: true,
+              isBanned: true,
             },
           },
         },

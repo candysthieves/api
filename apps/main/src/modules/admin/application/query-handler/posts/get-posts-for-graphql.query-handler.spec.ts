@@ -54,6 +54,7 @@ describe('GetPostsForGraphQLQueryHandler', () => {
               id: 7,
               username: 'alice',
               avatarPreview,
+              isBanned: false,
             },
           },
           {
@@ -68,6 +69,7 @@ describe('GetPostsForGraphQLQueryHandler', () => {
               id: 8,
               username: 'bob',
               avatarPreview: null,
+              isBanned: true,
             },
           },
         ],
@@ -91,11 +93,13 @@ describe('GetPostsForGraphQLQueryHandler', () => {
       userId: '7',
       username: 'alice',
       avatarPreviewUrl: avatarPreview,
+      isBanned: false,
     });
     expect(result.items[1].user).toEqual({
       userId: '8',
       username: 'bob',
       avatarPreviewUrl: null,
+      isBanned: true,
     });
   });
 });
