@@ -1,5 +1,6 @@
 import { PostAuthorViewType } from '../view-types/posts/post-author-view.type.js';
 import {
+  AdminPostWithAuthor,
   PostAuthor,
   PostWithAuthor,
 } from '../../../../core/types/post-with-author.type.js';
@@ -90,13 +91,14 @@ export class PostsMapper {
     };
   }
 
-  static toGraphQLAdminPostModel(post: PostWithAuthor): AdminPostModel {
+  static toGraphQLAdminPostModel(post: AdminPostWithAuthor): AdminPostModel {
     return {
       ...this.toGraphQLPostModel(post),
       user: {
         userId: String(post.user.id),
         username: post.user.username,
         avatarPreviewUrl: post.user.avatarPreview ?? null,
+        isBanned: post.user.isBanned,
       },
     };
   }
