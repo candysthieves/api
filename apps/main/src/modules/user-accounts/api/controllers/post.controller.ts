@@ -150,7 +150,7 @@ export class PostController {
     @Body() updateDto: UpdatePostDto,
     @User() user: JwtAccessPayload,
   ): Promise<void> {
-    const isAdmin = hasAdminPermission(user, 'posts:update');
+    const isAdmin = hasAdminPermission(user, 'posts:edit');
 
     await this.commandBus.execute<UpdatePostCommand, void>(
       new UpdatePostCommand(
