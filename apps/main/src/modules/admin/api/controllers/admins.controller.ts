@@ -12,7 +12,7 @@ import { AdminUserViewType } from '../view-types/admin-user-view.type.js';
 @ApiTags('Admins')
 @ApiBearerAuth('accessToken')
 @UseGuards(AdminGuard, PermissionsGuard)
-@Permissions('X')
+@Permissions('roles:read')
 @Controller('admin/admins')
 export class AdminsController {
   constructor(private readonly queryBus: QueryBus) {}
