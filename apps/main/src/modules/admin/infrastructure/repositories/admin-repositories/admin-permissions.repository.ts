@@ -10,7 +10,7 @@ export class AdminPermissionsRepository {
   > {
     return this.prisma.permission.findMany({
       select: { id: true, code: true, description: true },
-      orderBy: { id: 'asc' },
+      orderBy: { code: 'asc' },
     });
   }
 
