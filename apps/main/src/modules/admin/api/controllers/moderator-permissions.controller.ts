@@ -19,7 +19,7 @@ import { PermissionsGuard } from '../guards/permissions.guard.js';
 
 @ApiTags('Moderator Permissions')
 @UseGuards(AdminGuard, PermissionsGuard)
-@Permissions('X')
+@Permissions('roles:manage')
 @Controller('admin/moderators')
 export class ModeratorPermissionsController {
   constructor(private readonly commandBus: CommandBus) {}
